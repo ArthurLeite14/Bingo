@@ -63,6 +63,7 @@ const cartela = document.getElementById("cartela");
 const quantidadeMarcados = document.getElementById("quantidadeMarcados");
 const botaoBingo = document.getElementById("botaoBingo");
 const mensagemBingo = document.getElementById("mensagemBingo");
+
 const menuRadial = document.getElementById("menuRadial");
 const botaoEngrenagem = document.getElementById("botaoEngrenagem");
 const abrirItens = document.getElementById("abrirItens");
@@ -123,6 +124,7 @@ if (elementosEssenciais.some(elemento => !elemento)) {
     console.error(
         "Erro: um ou mais elementos necessários não foram encontrados no HTML."
     );
+
     throw new Error("Estrutura HTML incompleta.");
 }
 
@@ -154,17 +156,28 @@ if (!ehAnfitriao) {
 }
 
 // ==========================================
+// ESTADO GERAL DA PARTIDA
+// ==========================================
+
+let partidaFinalizada = false;
+let bingoConfirmado = false;
+let bingoConfirmando = false;
+
+// ==========================================
 // IDENTIFICAÇÃO DO ANFITRIÃO
 // ==========================================
 
 if (ehAnfitriao) {
     botaoSortear.style.display = "block";
     botaoSortear.disabled = true;
+
     menuRadial.style.display = "flex";
+
     mensagemSorteio.textContent = "Carregando partida...";
 } else {
     botaoSortear.style.display = "none";
     menuRadial.style.display = "none";
+
     menuRadial.classList.remove("aberto");
 
     if (papelSala === "jogador") {
@@ -210,7 +223,7 @@ if (ehAnfitriao) {
 }
 
 // ==========================================
-// ESTILO DA TELA DO ANFITRIÃO
+// ESTILO DOS AVATARES E NOTIFICAÇÃO
 // ==========================================
 
 const estiloAvatares = document.createElement("style");
@@ -291,6 +304,29 @@ estiloAvatares.textContent = `
         color: #555;
     }
 
+    .avatar-jogador-bingo.confirmado-bingo {
+        border: 3px solid #2e9b55;
+        box-shadow: 0 0 0 2px rgba(46,155,85,0.18);
+    }
+
+    .avatar-jogador-bingo.confirmado-bingo::after {
+        content: "✓";
+        position: absolute;
+        right: -1px;
+        bottom: -1px;
+        width: 19px;
+        height: 19px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        color: #ffffff;
+        background: #2e9b55;
+        font-size: 12px;
+        font-weight: 900;
+        border: 1px solid #ffffff;
+    }
+
     .avatar-jogador-bingo:nth-child(odd) {
         align-self: flex-start;
         margin-left: 3px;
@@ -339,6 +375,94 @@ estiloAvatares.textContent = `
         display: none !important;
     }
 
+    #notificacaoBingo {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        box-sizing: border-box;
+        background: rgba(0,0,0,0.55);
+    }
+
+    #notificacaoBingo.visivel {
+        display: flex;
+    }
+
+    #notificacaoBingo .notificacao-bingo-conteudo {
+        width: min(360px, 100%);
+        padding: 28px 22px;
+        border-radius: 20px;
+        background: #ffffff;
+        box-shadow: 0 12px 45px rgba(0,0,0,0.28);
+        text-align: center;
+        animation: entradaNotificacaoBingo 0.25s ease;
+    }
+
+    #notificacaoBingo .notificacao-bingo-titulo {
+        margin: 0 0 12px;
+        font-size: 23px;
+        font-weight: 900;
+        color: #2e7d32;
+    }
+
+    #notificacaoBingo .notificacao-bingo-avatar {
+        width: 100px;
+        height: 100px;
+        margin: 0 auto 14px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: #e8e1d5;
+        border: 4px solid #2e9b55;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+    }
+
+    #notificacaoBingo .notificacao-bingo-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    #notificacaoBingo .notificacao-bingo-nome {
+        margin: 0 0 8px;
+        font-size: 21px;
+        font-weight: 800;
+        color: #222222;
+    }
+
+    #notificacaoBingo .notificacao-bingo-texto {
+        margin: 0 0 20px;
+        font-size: 15px;
+        color: #555555;
+    }
+
+    #notificacaoBingo .notificacao-bingo-fechar {
+        padding: 11px 25px;
+        border: none;
+        border-radius: 10px;
+        background: #2e7d32;
+        color: #ffffff;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    @keyframes entradaNotificacaoBingo {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
     @media (max-width: 850px) {
         body.eh-anfitriao #telaPrincipalBingo:not([hidden]) {
             grid-template-columns: 68px minmax(0, 1fr);
@@ -373,6 +497,111 @@ estiloAvatares.textContent = `
 `;
 
 document.head.appendChild(estiloAvatares);
+
+// ==========================================
+// NOTIFICAÇÃO DE BINGO
+// ==========================================
+
+const notificacaoBingo = document.createElement("div");
+
+notificacaoBingo.id = "notificacaoBingo";
+
+notificacaoBingo.innerHTML = `
+    <div class="notificacao-bingo-conteudo">
+        <h2 class="notificacao-bingo-titulo">BINGO!</h2>
+
+        <div class="notificacao-bingo-avatar" id="notificacaoBingoAvatar">
+            👤
+        </div>
+
+        <p class="notificacao-bingo-nome" id="notificacaoBingoNome">
+            Jogador
+        </p>
+
+        <p class="notificacao-bingo-texto">
+            Confirmou o BINGO!
+        </p>
+
+        <button
+            type="button"
+            class="notificacao-bingo-fechar"
+            id="fecharNotificacaoBingo"
+        >
+            CONTINUAR
+        </button>
+    </div>
+`;
+
+document.body.appendChild(notificacaoBingo);
+
+const notificacaoBingoAvatar = document.getElementById(
+    "notificacaoBingoAvatar"
+);
+
+const notificacaoBingoNome = document.getElementById(
+    "notificacaoBingoNome"
+);
+
+const fecharNotificacaoBingo = document.getElementById(
+    "fecharNotificacaoBingo"
+);
+
+let temporizadorNotificacaoBingo = null;
+
+function fecharNotificacao() {
+    notificacaoBingo.classList.remove("visivel");
+
+    if (temporizadorNotificacaoBingo) {
+        clearTimeout(temporizadorNotificacaoBingo);
+        temporizadorNotificacaoBingo = null;
+    }
+}
+
+fecharNotificacaoBingo.addEventListener(
+    "click",
+    fecharNotificacao
+);
+
+notificacaoBingo.addEventListener("click", function (evento) {
+    if (evento.target === notificacaoBingo) {
+        fecharNotificacao();
+    }
+});
+
+function mostrarNotificacaoBingo(jogador) {
+    if (!ehAnfitriao || !jogador) return;
+
+    notificacaoBingoNome.textContent =
+        jogador.nome || "Jogador";
+
+    notificacaoBingoAvatar.replaceChildren();
+
+    if (jogador.avatar) {
+        const imagem = document.createElement("img");
+
+        imagem.src = jogador.avatar;
+        imagem.alt = `Avatar de ${jogador.nome || "jogador"}`;
+
+        imagem.onerror = function () {
+            notificacaoBingoAvatar.textContent = "👤";
+        };
+
+        notificacaoBingoAvatar.appendChild(imagem);
+    } else {
+        notificacaoBingoAvatar.textContent = "👤";
+    }
+
+    notificacaoBingo.classList.add("visivel");
+
+    if (temporizadorNotificacaoBingo) {
+        clearTimeout(temporizadorNotificacaoBingo);
+    }
+
+    temporizadorNotificacaoBingo = setTimeout(
+        fecharNotificacao,
+        7000
+    );
+}
 
 // ==========================================
 // AUTENTICAÇÃO
@@ -439,6 +668,50 @@ function calcularTamanhoAvatar(quantidade) {
 }
 
 // ==========================================
+// CONFIRMAÇÕES DOS JOGADORES
+// ==========================================
+
+let confirmacoesPorJogador = new Map();
+
+let canalConfirmacoes = null;
+let notificacoesExibidas = new Set();
+
+async function carregarConfirmacoesAnfitriao() {
+    if (!ehAnfitriao || salaId === "sem-sala") return [];
+
+    const { data, error } = await supabaseClient
+        .from("confirmacoes_bingo")
+        .select("jogador_id, confirmado_em")
+        .eq("sala_id", salaId)
+        .order("confirmado_em", { ascending: true });
+
+    if (error) {
+        console.error(
+            "Erro ao carregar confirmações:",
+            error
+        );
+
+        return [];
+    }
+
+    confirmacoesPorJogador = new Map();
+
+    (data || []).forEach(confirmacao => {
+        confirmacoesPorJogador.set(
+            confirmacao.jogador_id,
+            confirmacao.confirmado_em
+        );
+
+        // Confirmações antigas não devem gerar
+        // notificações novamente ao carregar a página.
+
+        notificacoesExibidas.add(confirmacao.jogador_id);
+    });
+
+    return data || [];
+}
+
+// ==========================================
 // RENDERIZAR AVATARES
 // ==========================================
 
@@ -447,7 +720,26 @@ function renderizarAvatares(jogadores) {
 
     listaAvataresBingo.replaceChildren();
 
-    const quantidade = jogadores.length;
+    // Jogadores confirmados primeiro.
+    // Entre eles, respeita a ordem de confirmação.
+
+    const jogadoresOrdenados = [...jogadores].sort(
+        (a, b) => {
+            const confirmacaoA = confirmacoesPorJogador.get(a.id);
+            const confirmacaoB = confirmacoesPorJogador.get(b.id);
+
+            if (confirmacaoA && !confirmacaoB) return -1;
+            if (!confirmacaoA && confirmacaoB) return 1;
+
+            if (confirmacaoA && confirmacaoB) {
+                return new Date(confirmacaoA) - new Date(confirmacaoB);
+            }
+
+            return new Date(a.entrou_em) - new Date(b.entrou_em);
+        }
+    );
+
+    const quantidade = jogadoresOrdenados.length;
     const tamanho = calcularTamanhoAvatar(quantidade);
 
     listaAvataresBingo.style.setProperty(
@@ -455,11 +747,16 @@ function renderizarAvatares(jogadores) {
         `${tamanho}px`
     );
 
-    jogadores.forEach(jogador => {
+    jogadoresOrdenados.forEach(jogador => {
         const avatar = document.createElement("div");
 
         avatar.className = "avatar-jogador-bingo";
         avatar.title = jogador.nome;
+
+        if (confirmacoesPorJogador.has(jogador.id)) {
+            avatar.classList.add("confirmado-bingo");
+            avatar.title += " — BINGO confirmado";
+        }
 
         if (jogador.avatar) {
             const imagem = document.createElement("img");
@@ -471,6 +768,7 @@ function renderizarAvatares(jogadores) {
                 avatar.replaceChildren();
 
                 const fallback = document.createElement("span");
+
                 fallback.className = "avatar-fallback-bingo";
                 fallback.textContent = "👤";
 
@@ -524,7 +822,34 @@ async function atualizarAvataresJogadores() {
         return;
     }
 
+    await carregarConfirmacoesAnfitriao();
+
     renderizarAvatares(data || []);
+}
+
+// ==========================================
+// BUSCAR JOGADOR PARA NOTIFICAÇÃO
+// ==========================================
+
+async function buscarJogadorConfirmado(jogadorIdConfirmado) {
+    const { data, error } = await supabaseClient
+        .from("jogadores")
+        .select("id, nome, avatar")
+        .eq("id", jogadorIdConfirmado)
+        .eq("sala_id", salaId)
+        .eq("eh_anfitriao", false)
+        .maybeSingle();
+
+    if (error) {
+        console.error(
+            "Erro ao buscar jogador confirmado:",
+            error
+        );
+
+        return null;
+    }
+
+    return data;
 }
 
 // ==========================================
@@ -560,6 +885,148 @@ function conectarAvataresJogadores() {
 }
 
 // ==========================================
+// TEMPO REAL DAS CONFIRMAÇÕES
+// ==========================================
+
+function conectarConfirmacoesBingo() {
+    if (!ehAnfitriao || salaId === "sem-sala") return;
+
+    canalConfirmacoes = supabaseClient
+        .channel("confirmacoes-bingo-" + salaId)
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "confirmacoes_bingo",
+                filter: "sala_id=eq." + salaId
+            },
+            async function (payload) {
+                console.log(
+                    "Alteração nas confirmações de BINGO:",
+                    payload
+                );
+
+                const jogadorIdConfirmado =
+                    payload.new?.jogador_id;
+
+                if (
+                    payload.eventType === "INSERT" &&
+                    jogadorIdConfirmado &&
+                    !notificacoesExibidas.has(jogadorIdConfirmado)
+                ) {
+                    notificacoesExibidas.add(jogadorIdConfirmado);
+
+                    const jogador = await buscarJogadorConfirmado(
+                        jogadorIdConfirmado
+                    );
+
+                    if (jogador) {
+                        mostrarNotificacaoBingo(jogador);
+                    }
+                }
+
+                await atualizarAvataresJogadores();
+            }
+        )
+        .subscribe(status => {
+            console.log(
+                "Conexão das confirmações:",
+                status
+            );
+
+            if (status === "SUBSCRIBED") {
+                atualizarAvataresJogadores();
+            }
+        });
+}
+
+// ==========================================
+// ESTADO DA PARTIDA NO SUPABASE
+// ==========================================
+
+let canalSala = null;
+
+function definirPartidaFinalizada() {
+    if (partidaFinalizada) return;
+
+    partidaFinalizada = true;
+
+    botaoSortear.disabled = true;
+    botaoBingo.disabled = true;
+
+    botaoSortear.textContent = "PARTIDA FINALIZADA";
+
+    if (ehAnfitriao) {
+        mensagemSorteio.textContent =
+            "Partida finalizada! Todos os jogadores confirmaram BINGO.";
+    } else {
+        mensagemBingo.textContent = bingoConfirmado
+            ? "BINGO confirmado! A partida foi finalizada."
+            : "A partida foi finalizada.";
+    }
+
+    atualizarEstadoSorteio();
+    atualizarEstadoBingo();
+
+    console.log("Partida finalizada.");
+}
+
+async function carregarStatusSala() {
+    const { data, error } = await supabaseClient
+        .from("salas")
+        .select("status")
+        .eq("id", salaId)
+        .maybeSingle();
+
+    if (error) {
+        console.error(
+            "Erro ao consultar status da sala:",
+            error
+        );
+
+        return;
+    }
+
+    if (data?.status === "finalizada") {
+        definirPartidaFinalizada();
+    }
+}
+
+function conectarStatusSala() {
+    if (salaId === "sem-sala") return;
+
+    canalSala = supabaseClient
+        .channel("status-sala-bingo-" + salaId)
+        .on(
+            "postgres_changes",
+            {
+                event: "UPDATE",
+                schema: "public",
+                table: "salas",
+                filter: "id=eq." + salaId
+            },
+            function (payload) {
+                console.log(
+                    "Atualização do status da sala:",
+                    payload.new?.status
+                );
+
+                if (payload.new?.status === "finalizada") {
+                    definirPartidaFinalizada();
+                }
+            }
+        )
+        .subscribe(status => {
+            console.log("Conexão do status da sala:", status);
+
+            if (status === "SUBSCRIBED") {
+                carregarStatusSala();
+            }
+        });
+}
+
+// ==========================================
 // ARMAZENAMENTO
 // ==========================================
 
@@ -572,9 +1039,12 @@ const chaveDetalhesItens = `bingo_detalhes_itens_${salaId}`;
 function carregarDados(chave, valorPadrao) {
     try {
         const dados = localStorage.getItem(chave);
+
         return dados ? JSON.parse(dados) : valorPadrao;
+
     } catch (erro) {
         console.error("Erro ao carregar dados:", erro);
+
         return valorPadrao;
     }
 }
@@ -582,7 +1052,9 @@ function carregarDados(chave, valorPadrao) {
 function salvarDados(chave, dados) {
     try {
         localStorage.setItem(chave, JSON.stringify(dados));
+
         return true;
+
     } catch (erro) {
         console.error("Erro ao salvar dados:", erro);
 
@@ -695,6 +1167,7 @@ async function carregarConfiguracoesCompartilhadas() {
             itensRecebidos = JSON.parse(itensRecebidos);
         } catch (erro) {
             console.error("Erro ao interpretar JSON:", erro);
+
             throw new Error("As configurações possuem JSON inválido.");
         }
     }
@@ -813,9 +1286,6 @@ async function carregarCartelaServidor() {
         );
     }
 
-    // Primeiro identifica o registro do jogador
-    // vinculado à sessão autenticada.
-
     const { data: jogador, error: erroJogador } =
         await supabaseClient
             .from("jogadores")
@@ -842,9 +1312,6 @@ async function carregarCartelaServidor() {
     }
 
     jogadorId = jogador.id;
-
-    // Depois busca a cartela que o anfitrião gerou
-    // quando iniciou a partida.
 
     const { data: cartelaServidor, error: erroCartela } =
         await supabaseClient
@@ -903,9 +1370,6 @@ async function carregarCartelaServidor() {
         itensMarcados
     });
 
-    // Mantém uma cópia local apenas para consulta.
-    // O servidor continua sendo a fonte oficial.
-
     salvarDados(chaveCartela, itensCartela);
     salvarDados(chaveMarcados, itensMarcados);
 
@@ -913,10 +1377,44 @@ async function carregarCartelaServidor() {
 }
 
 // ==========================================
-// ITENS SORTEADOS
+// RECUPERAR CONFIRMAÇÃO DO JOGADOR
 // ==========================================
 
+async function carregarConfirmacaoJogador() {
+    if (ehAnfitriao || !jogadorId) return;
 
+    const { data, error } = await supabaseClient
+        .from("confirmacoes_bingo")
+        .select("jogador_id, confirmado_em")
+        .eq("sala_id", salaId)
+        .eq("jogador_id", jogadorId)
+        .maybeSingle();
+
+    if (error) {
+        console.error(
+            "Erro ao recuperar confirmação do jogador:",
+            error
+        );
+
+        throw new Error(
+            "Não foi possível verificar sua confirmação de BINGO: " +
+            error.message
+        );
+    }
+
+    bingoConfirmado = Boolean(data);
+
+    if (bingoConfirmado) {
+        mensagemBingo.textContent =
+            "BINGO confirmado! Sua confirmação está salva.";
+
+        atualizarEstadoBingo();
+    }
+}
+
+// ==========================================
+// ITENS SORTEADOS
+// ==========================================
 
 let itensSorteados = carregarDados(chaveSorteados, []);
 
@@ -1290,6 +1788,7 @@ function abrirEditorItem(id = null) {
                         itemId => itemId !== idFinal
                     );
                 }
+
                 return;
             }
 
@@ -1367,11 +1866,13 @@ function obterProximoId() {
 
 function adicionarItem() {
     if (!ehAnfitriao) return;
+
     abrirEditorItem();
 }
 
 function editarItem(id) {
     if (!ehAnfitriao) return;
+
     abrirEditorItem(id);
 }
 
@@ -1508,11 +2009,14 @@ function renderizarTodosItens() {
 
     if (restantes > 0) {
         verMaisItens.hidden = false;
+
         verMaisItens.textContent =
             `VER MAIS (${Math.min(ITENS_POR_PAGINA, restantes)})`;
+
     } else if (quantidadeVisivel > ITENS_POR_PAGINA) {
         verMaisItens.hidden = false;
         verMaisItens.textContent = "VER MENOS";
+
     } else {
         verMaisItens.hidden = true;
     }
@@ -1546,8 +2050,14 @@ function atualizarEstadoSorteio() {
 
     botaoSortear.disabled =
         !ehAnfitriao ||
+        partidaFinalizada ||
         disponiveis.length === 0 ||
         sorteioEmAndamento;
+
+    if (partidaFinalizada) {
+        botaoSortear.textContent = "PARTIDA FINALIZADA";
+        return;
+    }
 
     if (itensSorteados.length === 0) {
         botaoSortear.textContent = "SORTEAR";
@@ -1608,6 +2118,10 @@ function verificarBingo() {
     );
 }
 
+// ==========================================
+// ATUALIZAR BOTÃO BINGO
+// ==========================================
+
 function atualizarEstadoBingo() {
     if (ehAnfitriao || !botaoBingo) return;
 
@@ -1615,32 +2129,124 @@ function atualizarEstadoBingo() {
 
     const bingoCompleto = verificarBingo();
 
-    botaoBingo.disabled = !bingoCompleto;
+    botaoBingo.disabled =
+        !bingoCompleto ||
+        bingoConfirmado ||
+        bingoConfirmando ||
+        partidaFinalizada;
 
-    if (!bingoCompleto && mensagemBingo) {
+    if (partidaFinalizada) {
+        if (!bingoConfirmado) {
+            mensagemBingo.textContent =
+                "A partida foi finalizada.";
+        }
+
+        return;
+    }
+
+    if (bingoConfirmado) {
+        mensagemBingo.textContent =
+            "BINGO confirmado! Sua confirmação está salva.";
+
+        return;
+    }
+
+    if (bingoConfirmando) {
+        mensagemBingo.textContent =
+            "Enviando confirmação...";
+        return;
+    }
+
+    if (!bingoCompleto) {
         mensagemBingo.textContent = "";
     }
 }
 
-function confirmarBingo() {
+// ==========================================
+// CONFIRMAR BINGO NO SUPABASE
+// ==========================================
+
+async function confirmarBingo() {
     if (
         ehAnfitriao ||
         !cartelaCarregada ||
-        !verificarBingo()
+        !verificarBingo() ||
+        bingoConfirmado ||
+        bingoConfirmando ||
+        partidaFinalizada
     ) {
         return;
     }
 
-    mensagemBingo.textContent =
-        "BINGO! Você completou uma sequência!";
+    bingoConfirmando = true;
 
-    console.log(
-        "BINGO local confirmado por:",
-        nomeJogador
-    );
+    atualizarEstadoBingo();
+
+    mensagemBingo.textContent =
+        "Enviando confirmação ao servidor...";
+
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "confirmar_bingo",
+            {
+                p_sala_id: salaId
+            }
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        const resultado = Array.isArray(data)
+            ? data[0]
+            : data;
+
+        if (
+            !resultado ||
+            resultado.sucesso !== true
+        ) {
+            throw new Error(
+                resultado?.mensagem ||
+                resultado?.erro ||
+                "O servidor não confirmou o BINGO."
+            );
+        }
+
+        bingoConfirmado = true;
+
+        mensagemBingo.textContent =
+            "BINGO confirmado! Sua confirmação está salva.";
+
+        console.log(
+            "BINGO confirmado no servidor:",
+            resultado
+        );
+
+        if (resultado.partida_finalizada === true) {
+            definirPartidaFinalizada();
+        }
+
+    } catch (erro) {
+        console.error(
+            "Erro ao confirmar BINGO:",
+            erro
+        );
+
+        mensagemBingo.textContent =
+            erro.message ||
+            "Não foi possível confirmar o BINGO.";
+
+    } finally {
+        bingoConfirmando = false;
+
+        atualizarEstadoBingo();
+    }
 }
 
-botaoBingo.addEventListener("click", confirmarBingo);
+botaoBingo.addEventListener(
+    "click",
+    confirmarBingo
+);
 
 // ==========================================
 // CONTADOR DA CARTELA
@@ -1649,7 +2255,8 @@ botaoBingo.addEventListener("click", confirmarBingo);
 function atualizarContador() {
     if (ehAnfitriao) return;
 
-    quantidadeMarcados.textContent = itensMarcados.length + 1;
+    quantidadeMarcados.textContent =
+        itensMarcados.length + 1;
 
     atualizarEstadoBingo();
 }
@@ -1681,19 +2288,28 @@ function atualizarMarcacoesServidor(registro) {
 // ==========================================
 
 async function marcarItem(id, elemento) {
-    if (ehAnfitriao || !cartelaCarregada) return;
+    if (
+        ehAnfitriao ||
+        !cartelaCarregada ||
+        partidaFinalizada ||
+        bingoConfirmado
+    ) {
+        return;
+    }
 
     if (marcacaoEmAndamento) return;
 
     if (!itensSorteados.includes(id)) {
         mensagemSorteio.textContent =
             "Você só pode marcar um item depois que ele for sorteado.";
+
         return;
     }
 
     if (!itensCartela.includes(id)) {
         mensagemSorteio.textContent =
             "Este item não pertence à sua cartela.";
+
         return;
     }
 
@@ -1717,9 +2333,6 @@ async function marcarItem(id, elemento) {
         if (error) {
             throw error;
         }
-
-        // Algumas respostas de funções que retornam
-        // registros podem vir como objeto ou array.
 
         const registro = Array.isArray(data)
             ? data[0]
@@ -1748,9 +2361,6 @@ async function marcarItem(id, elemento) {
 
     } finally {
         marcacaoEmAndamento = false;
-
-        // Remonta a cartela para refletir o estado
-        // confirmado pelo servidor.
 
         if (cartelaCarregada) {
             montarCartela();
@@ -1783,9 +2393,7 @@ function montarCartela() {
 
     for (let posicao = 0; posicao < 25; posicao++) {
 
-        // ==========================================
         // CASA LIVRE CENTRAL
-        // ==========================================
 
         if (posicao === POSICAO_CASA_LIVRE) {
             const casaLivre = document.createElement("div");
@@ -1809,9 +2417,7 @@ function montarCartela() {
             continue;
         }
 
-        // ==========================================
         // ITENS NORMAIS
-        // ==========================================
 
         const indiceItem = posicao < POSICAO_CASA_LIVRE
             ? posicao
@@ -1860,6 +2466,10 @@ function montarCartela() {
         if (itensMarcados.includes(id)) {
             botao.classList.add("marcado");
         }
+
+        botao.disabled =
+            bingoConfirmado ||
+            partidaFinalizada;
 
         botao.addEventListener("click", function () {
             marcarItem(id, botao);
@@ -1931,7 +2541,13 @@ function mostrarItemSorteado(id) {
 // ==========================================
 
 async function sortearItem() {
-    if (!ehAnfitriao || sorteioEmAndamento) return;
+    if (
+        !ehAnfitriao ||
+        sorteioEmAndamento ||
+        partidaFinalizada
+    ) {
+        return;
+    }
 
     const disponiveis = todosItens.filter(
         item => !itensSorteados.includes(item.id)
@@ -1942,6 +2558,7 @@ async function sortearItem() {
             "Todos os itens já foram sorteados!";
 
         atualizarEstadoSorteio();
+
         return;
     }
 
@@ -1952,6 +2569,7 @@ async function sortearItem() {
     const itemEscolhido = disponiveis[indiceAleatorio];
 
     sorteioEmAndamento = true;
+
     atualizarEstadoSorteio();
 
     mensagemSorteio.textContent = "Registrando sorteio...";
@@ -1986,6 +2604,7 @@ async function sortearItem() {
 
     } finally {
         sorteioEmAndamento = false;
+
         atualizarEstadoSorteio();
     }
 }
@@ -1995,7 +2614,7 @@ async function sortearItem() {
 // ==========================================
 
 botaoSortear.addEventListener("click", function () {
-    if (!ehAnfitriao) return;
+    if (!ehAnfitriao || partidaFinalizada) return;
 
     sortearItem();
 });
@@ -2005,7 +2624,7 @@ botaoSortear.addEventListener("click", function () {
 // ==========================================
 
 document.addEventListener("keydown", function (evento) {
-    if (!ehAnfitriao) return;
+    if (!ehAnfitriao || partidaFinalizada) return;
 
     if (evento.code !== "Space") return;
 
@@ -2056,31 +2675,40 @@ async function iniciarBingo() {
 
         await carregarConfiguracoesCompartilhadas();
 
-        // 3. Jogador carrega sua cartela oficial.
-        // O anfitrião não precisa carregar cartela.
+        // 3. Carregar cartela do jogador.
 
         if (!ehAnfitriao) {
             await carregarCartelaServidor();
+
+            // Recuperar confirmação anterior.
+
+            await carregarConfirmacaoJogador();
         }
 
-        // 4. Carregar histórico verdadeiro do servidor.
+        // 4. Consultar estado atual da partida.
+
+        await carregarStatusSala();
+
+        // 5. Carregar histórico verdadeiro do servidor.
 
         await carregarSorteiosServidor();
 
-        // 5. Montar a interface.
+        // 6. Montar interface.
 
         if (!ehAnfitriao) {
             montarCartela();
         } else {
             conectarAvataresJogadores();
+            conectarConfirmacoesBingo();
         }
 
         renderizarResumoItens();
         atualizarEstadoSorteio();
 
-        // 6. Conectar atualizações em tempo real.
+        // 7. Conectar atualizações em tempo real.
 
         conectarSorteios();
+        conectarStatusSala();
 
         console.log("Bingo inicializado com sucesso.");
 
@@ -2116,6 +2744,16 @@ window.addEventListener("beforeunload", function () {
     if (canalSorteios) {
         supabaseClient.removeChannel(canalSorteios);
     }
+
+    if (canalConfirmacoes) {
+        supabaseClient.removeChannel(canalConfirmacoes);
+    }
+
+    if (canalSala) {
+        supabaseClient.removeChannel(canalSala);
+    }
+
+    fecharNotificacao();
 });
 
 // ==========================================
