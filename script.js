@@ -12,7 +12,7 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_KEY
 );
 
-const MINIMO_JOGADORES = 2;
+const MINIMO_JOGADORES = 1;
 
 // ==========================================
 // AUTENTICAÇÃO ANÔNIMA
