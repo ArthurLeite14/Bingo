@@ -378,6 +378,8 @@ document.head.appendChild(estiloAvatares);
 // AUTENTICAÇÃO
 // ==========================================
 
+let sessaoAtual = null;
+
 async function garantirAutenticacao() {
     const { data, error } = await supabaseClient.auth.getSession();
 
@@ -388,11 +390,14 @@ async function garantirAutenticacao() {
     }
 
     if (data.session) {
+        sessaoAtual = data.session;
+
         console.log(
             "Usuário autenticado:",
-            data.session.user.id
+            sessaoAtual.user.id
         );
-        return data.session;
+
+        return sessaoAtual;
     }
 
     const { data: novaSessao, error: erroLogin } =
@@ -405,12 +410,14 @@ async function garantirAutenticacao() {
         );
     }
 
+    sessaoAtual = novaSessao.session;
+
     console.log(
         "Autenticação anônima realizada:",
-        novaSessao.user.id
+        sessaoAtual.user.id
     );
 
-    return novaSessao.session;
+    return sessaoAtual;
 }
 
 // ==========================================
@@ -765,55 +772,151 @@ function embaralhar(lista) {
 }
 
 // ==========================================
-// GERAR CARTELA INDIVIDUAL
+// CARTELA OFICIAL DO SUPABASE
 // ==========================================
 
-let itensCartela = ehAnfitriao
-    ? []
-    : carregarDados(chaveCartela, null);
+let jogadorId = null;
+let cartelaId = null;
+
+let itensCartela = [];
+let itensMarcados = [];
+
+let cartelaCarregada = false;
+let marcacaoEmAndamento = false;
+
+// ==========================================
+// VALIDAR CARTELA
+// ==========================================
 
 function cartelaValida(lista) {
     return (
         Array.isArray(lista) &&
         lista.length === TOTAL_CARTELA &&
-        lista.every(id => listaIdsItens.includes(id)) &&
+        lista.every(id =>
+            Number.isInteger(id) &&
+            listaIdsItens.includes(id)
+        ) &&
         new Set(lista).size === TOTAL_CARTELA
     );
 }
 
-function completarCartela(listaAtual = []) {
-    const validos = [...new Set(listaAtual)].filter(id =>
-        listaIdsItens.includes(id)
-    );
+// ==========================================
+// BUSCAR CARTELA OFICIAL
+// ==========================================
 
-    const faltantes = todosItens
-        .filter(item => !validos.includes(item.id))
-        .map(item => item.id);
+async function carregarCartelaServidor() {
+    if (ehAnfitriao) return true;
 
-    return [
-        ...validos,
-        ...embaralhar(faltantes).slice(
-            0,
-            Math.max(0, TOTAL_CARTELA - validos.length)
+    if (!sessaoAtual || !sessaoAtual.user) {
+        throw new Error(
+            "Não foi possível identificar sua sessão de jogador."
+        );
+    }
+
+    // Primeiro identifica o registro do jogador
+    // vinculado à sessão autenticada.
+
+    const { data: jogador, error: erroJogador } =
+        await supabaseClient
+            .from("jogadores")
+            .select("id, nome")
+            .eq("sala_id", salaId)
+            .eq("user_id", sessaoAtual.user.id)
+            .eq("eh_anfitriao", false)
+            .maybeSingle();
+
+    if (erroJogador) {
+        console.error("Erro ao buscar jogador:", erroJogador);
+
+        throw new Error(
+            "Não foi possível localizar seu cadastro na sala: " +
+            erroJogador.message
+        );
+    }
+
+    if (!jogador) {
+        throw new Error(
+            "Seu usuário não está registrado como jogador nesta sala. " +
+            "Entre novamente pelo código da sala."
+        );
+    }
+
+    jogadorId = jogador.id;
+
+    // Depois busca a cartela que o anfitrião gerou
+    // quando iniciou a partida.
+
+    const { data: cartelaServidor, error: erroCartela } =
+        await supabaseClient
+            .from("cartelas")
+            .select("id, sala_id, jogador_id, itens, marcados")
+            .eq("sala_id", salaId)
+            .eq("jogador_id", jogadorId)
+            .maybeSingle();
+
+    if (erroCartela) {
+        console.error("Erro ao buscar cartela:", erroCartela);
+
+        throw new Error(
+            "Não foi possível carregar sua cartela: " +
+            erroCartela.message
+        );
+    }
+
+    if (!cartelaServidor) {
+        throw new Error(
+            "Sua cartela ainda não foi gerada. " +
+            "Aguarde o anfitrião iniciar a partida."
+        );
+    }
+
+    const itensRecebidos = Array.isArray(cartelaServidor.itens)
+        ? cartelaServidor.itens.map(Number)
+        : [];
+
+    const marcadosRecebidos = Array.isArray(cartelaServidor.marcados)
+        ? cartelaServidor.marcados.map(Number)
+        : [];
+
+    if (!cartelaValida(itensRecebidos)) {
+        throw new Error(
+            "A cartela recebida do servidor é inválida. " +
+            "Verifique se os itens da sala correspondem à configuração oficial."
+        );
+    }
+
+    itensCartela = [...itensRecebidos];
+
+    itensMarcados = [...new Set(
+        marcadosRecebidos.filter(id =>
+            itensCartela.includes(id)
         )
-    ].slice(0, TOTAL_CARTELA);
-}
+    )];
 
-// ==========================================
-// ITENS MARCADOS
-// ==========================================
+    cartelaId = cartelaServidor.id;
+    cartelaCarregada = true;
 
-let itensMarcados = ehAnfitriao
-    ? []
-    : carregarDados(chaveMarcados, []);
+    console.log("Cartela oficial carregada:", {
+        cartelaId,
+        jogadorId,
+        itensCartela,
+        itensMarcados
+    });
 
-if (!Array.isArray(itensMarcados)) {
-    itensMarcados = [];
+    // Mantém uma cópia local apenas para consulta.
+    // O servidor continua sendo a fonte oficial.
+
+    salvarDados(chaveCartela, itensCartela);
+    salvarDados(chaveMarcados, itensMarcados);
+
+    return true;
 }
 
 // ==========================================
 // ITENS SORTEADOS
 // ==========================================
+
+
 
 let itensSorteados = carregarDados(chaveSorteados, []);
 
@@ -1194,29 +1297,15 @@ function abrirEditorItem(id = null) {
 
             atualizarListaItens();
 
-            if (!ehAnfitriao && !cartelaValida(itensCartela)) {
-                itensCartela = completarCartela(itensCartela);
-                salvarDados(chaveCartela, itensCartela);
-            }
-
-            itensMarcados = itensMarcados.filter(itemId =>
-                listaIdsItens.includes(itemId)
-            );
-
             itensSorteados = itensSorteados.filter(itemId =>
                 listaIdsItens.includes(itemId)
             );
 
-            salvarDados(chaveMarcados, itensMarcados);
             salvarDados(chaveSorteados, itensSorteados);
 
             atualizarEstadoSorteio();
             renderizarTodosItens();
             renderizarResumoItens();
-
-            if (!ehAnfitriao) {
-                montarCartela();
-            }
 
             fundo.remove();
         }
@@ -1307,15 +1396,6 @@ function removerItem(id) {
 
     itensSorteados = itensSorteados.filter(itemId => itemId !== id);
 
-    if (!ehAnfitriao) {
-        itensMarcados = itensMarcados.filter(itemId => itemId !== id);
-        itensCartela = itensCartela.filter(itemId => itemId !== id);
-        itensCartela = completarCartela(itensCartela);
-
-        salvarDados(chaveMarcados, itensMarcados);
-        salvarDados(chaveCartela, itensCartela);
-    }
-
     salvarDados(chaveItens, listaIdsItens);
     salvarDados(chaveDetalhesItens, detalhesItens);
     salvarDados(chaveSorteados, itensSorteados);
@@ -1325,10 +1405,6 @@ function removerItem(id) {
 
     renderizarTodosItens();
     renderizarResumoItens();
-
-    if (!ehAnfitriao) {
-        montarCartela();
-    }
 
     const ultimoSorteado = itensSorteados.length > 0
         ? itensSorteados[itensSorteados.length - 1]
@@ -1484,6 +1560,7 @@ function atualizarEstadoSorteio() {
             "Todos os itens foram sorteados!";
     }
 }
+
 // ==========================================
 // MECÂNICA DO BINGO
 // ==========================================
@@ -1511,12 +1588,10 @@ const sequenciasVencedoras = [
 ];
 
 function posicaoEstaMarcada(posicao) {
-    // A casa central é sempre considerada marcada.
     if (posicao === POSICAO_CASA_LIVRE) {
         return true;
     }
 
-    // Converte a posição da cartela para o índice dos 24 itens.
     const indiceItem = posicao < POSICAO_CASA_LIVRE
         ? posicao
         : posicao - 1;
@@ -1548,7 +1623,13 @@ function atualizarEstadoBingo() {
 }
 
 function confirmarBingo() {
-    if (ehAnfitriao || !verificarBingo()) return;
+    if (
+        ehAnfitriao ||
+        !cartelaCarregada ||
+        !verificarBingo()
+    ) {
+        return;
+    }
 
     mensagemBingo.textContent =
         "BINGO! Você completou uma sequência!";
@@ -1560,6 +1641,7 @@ function confirmarBingo() {
 }
 
 botaoBingo.addEventListener("click", confirmarBingo);
+
 // ==========================================
 // CONTADOR DA CARTELA
 // ==========================================
@@ -1567,17 +1649,41 @@ botaoBingo.addEventListener("click", confirmarBingo);
 function atualizarContador() {
     if (ehAnfitriao) return;
 
-    // A casa LIVRE conta como uma casa marcada.
     quantidadeMarcados.textContent = itensMarcados.length + 1;
 
     atualizarEstadoBingo();
 }
+
+// ==========================================
+// ATUALIZAR MARCAÇÕES A PARTIR DO SERVIDOR
+// ==========================================
+
+function atualizarMarcacoesServidor(registro) {
+    if (!registro || !Array.isArray(registro.marcados)) {
+        throw new Error(
+            "O servidor não retornou as marcações atualizadas."
+        );
+    }
+
+    itensMarcados = [...new Set(
+        registro.marcados.map(Number).filter(id =>
+            itensCartela.includes(id)
+        )
+    )];
+
+    salvarDados(chaveMarcados, itensMarcados);
+
+    montarCartela();
+}
+
 // ==========================================
 // MARCAR ITEM NA CARTELA
 // ==========================================
 
-function marcarItem(id, elemento) {
-    if (ehAnfitriao) return;
+async function marcarItem(id, elemento) {
+    if (ehAnfitriao || !cartelaCarregada) return;
+
+    if (marcacaoEmAndamento) return;
 
     if (!itensSorteados.includes(id)) {
         mensagemSorteio.textContent =
@@ -1585,20 +1691,71 @@ function marcarItem(id, elemento) {
         return;
     }
 
-    if (itensMarcados.includes(id)) {
-        itensMarcados = itensMarcados.filter(item => item !== id);
-        elemento.classList.remove("marcado");
-    } else {
-        itensMarcados.push(id);
-        elemento.classList.add("marcado");
+    if (!itensCartela.includes(id)) {
+        mensagemSorteio.textContent =
+            "Este item não pertence à sua cartela.";
+        return;
     }
 
-    salvarDados(chaveMarcados, itensMarcados);
+    const novoEstado = !itensMarcados.includes(id);
 
-    atualizarContador();
+    marcacaoEmAndamento = true;
+    elemento.disabled = true;
 
-    mensagemSorteio.textContent = "";
-    mensagemBingo.textContent = "";
+    mensagemSorteio.textContent = "Salvando marcação...";
+
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "marcar_item_cartela",
+            {
+                p_sala_id: salaId,
+                p_numero: id,
+                p_marcado: novoEstado
+            }
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        // Algumas respostas de funções que retornam
+        // registros podem vir como objeto ou array.
+
+        const registro = Array.isArray(data)
+            ? data[0]
+            : data;
+
+        if (!registro || !Array.isArray(registro.marcados)) {
+            throw new Error(
+                "A resposta do servidor não contém as marcações da cartela."
+            );
+        }
+
+        atualizarMarcacoesServidor(registro);
+
+        mensagemSorteio.textContent = "";
+
+        console.log(
+            "Marcação salva no Supabase:",
+            itensMarcados
+        );
+
+    } catch (erro) {
+        console.error("Erro ao salvar marcação:", erro);
+
+        mensagemSorteio.textContent =
+            erro.message || "Não foi possível salvar sua marcação.";
+
+    } finally {
+        marcacaoEmAndamento = false;
+
+        // Remonta a cartela para refletir o estado
+        // confirmado pelo servidor.
+
+        if (cartelaCarregada) {
+            montarCartela();
+        }
+    }
 }
 
 // ==========================================
@@ -1611,10 +1768,17 @@ function montarCartela() {
         return;
     }
 
+    if (!cartelaCarregada || !cartelaValida(itensCartela)) {
+        cartela.replaceChildren();
+
+        botaoBingo.disabled = true;
+        botaoBingo.hidden = false;
+
+        return;
+    }
+
     cartela.innerHTML = "";
 
-    // Garante que o botão fique visível, mas bloqueado
-    // até que uma sequência vencedora seja completada.
     botaoBingo.hidden = false;
 
     for (let posicao = 0; posicao < 25; posicao++) {
@@ -1659,7 +1823,11 @@ function montarCartela() {
             elemento => elemento.id === id
         );
 
-        if (!item) continue;
+        if (!item) {
+            throw new Error(
+                `O item ${id} da cartela não foi encontrado nas configurações.`
+            );
+        }
 
         const botao = document.createElement("button");
 
@@ -1808,9 +1976,6 @@ async function sortearItem() {
 
         console.log("Sorteio registrado no servidor:", data);
 
-        // Atualiza imediatamente o anfitrião.
-        // O Realtime atualizará os outros participantes.
-
         await carregarSorteiosServidor();
 
     } catch (erro) {
@@ -1883,7 +2048,7 @@ async function iniciarBingo() {
             );
         }
 
-        // 1. Garantir autenticação antes das consultas.
+        // 1. Garantir autenticação.
 
         await garantirAutenticacao();
 
@@ -1891,19 +2056,11 @@ async function iniciarBingo() {
 
         await carregarConfiguracoesCompartilhadas();
 
-        // 3. Preparar cartela depois de carregar os itens oficiais.
+        // 3. Jogador carrega sua cartela oficial.
+        // O anfitrião não precisa carregar cartela.
 
         if (!ehAnfitriao) {
-            if (!cartelaValida(itensCartela)) {
-                itensCartela = completarCartela(itensCartela || []);
-                salvarDados(chaveCartela, itensCartela);
-            }
-
-            itensMarcados = itensMarcados.filter(id =>
-                itensCartela.includes(id)
-            );
-
-            salvarDados(chaveMarcados, itensMarcados);
+            await carregarCartelaServidor();
         }
 
         // 4. Carregar histórico verdadeiro do servidor.
@@ -1931,9 +2088,14 @@ async function iniciarBingo() {
         console.error("Erro ao iniciar bingo:", erro);
 
         botaoSortear.disabled = true;
+        botaoBingo.disabled = true;
 
         mensagemSorteio.textContent =
             erro.message || "Não foi possível carregar o bingo.";
+
+        if (!ehAnfitriao) {
+            cartela.replaceChildren();
+        }
 
         alert(
             "Não foi possível carregar o bingo:\n\n" +
@@ -1961,4 +2123,3 @@ window.addEventListener("beforeunload", function () {
 // ==========================================
 
 iniciarBingo();
-
