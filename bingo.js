@@ -275,20 +275,45 @@ function atualizarListaItens() {
 // CARREGAR CONFIGURAÇÕES COMPARTILHADAS
 // ==========================================
 
+
 async function carregarConfiguracoesCompartilhadas() {
+    console.log("Buscando configurações da sala:", salaId);
+
     const { data, error } = await supabaseClient
         .from("sala_configuracoes")
         .select("itens")
         .eq("sala_id", salaId)
         .maybeSingle();
 
-    if (error) throw error;
-
-    if (!data || !Array.isArray(data.itens)) {
-        throw new Error("Configurações da sala não encontradas.");
+    if (error) {
+        console.error("Erro ao buscar configurações:", error);
+        throw error;
     }
 
-    const itens = data.itens
+    if (!data || data.itens == null) {
+        throw new Error(
+            "Esta sala ainda não possui configurações salvas no Supabase."
+        );
+    }
+
+    let itensRecebidos = data.itens;
+
+    // Aceita JSONB em formato de texto ou array.
+    if (typeof itensRecebidos === "string") {
+        try {
+            itensRecebidos = JSON.parse(itensRecebidos);
+        } catch (erro) {
+            console.error("Erro ao interpretar JSON dos itens:", erro);
+            throw new Error("As configurações da sala possuem JSON inválido.");
+        }
+    }
+
+    if (!Array.isArray(itensRecebidos)) {
+        console.error("Formato recebido:", itensRecebidos);
+        throw new Error("O formato dos itens da sala é inválido.");
+    }
+
+    const itens = itensRecebidos
         .filter(item =>
             item &&
             Number.isInteger(Number(item.id)) &&
@@ -327,7 +352,16 @@ async function carregarConfiguracoesCompartilhadas() {
     salvarDados(chaveDetalhesItens, detalhesItens);
 
     atualizarListaItens();
+
+    console.log(
+        "Configurações carregadas:",
+        listaIdsItens.length,
+        "itens."
+    );
+
+    return true;
 }
+
 
 // ==========================================
 // AVATARES DOS JOGADORES
