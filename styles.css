@@ -10,6 +10,7 @@ body {
     min-height: 100vh;
     font-family: Arial, sans-serif;
     background-color: #ffffff;
+    color: #000000;
 }
 
 /* TELA INICIAL */
@@ -18,6 +19,7 @@ body {
     width: 100%;
     min-height: 100vh;
     position: relative;
+    color: #000000;
 }
 
 .perfil {
@@ -36,9 +38,16 @@ body {
     height: 55px;
     border: none;
     background-color: #d9d9d9;
+    color: #000000;
     padding: 15px;
     font-size: 18px;
     outline: none;
+}
+
+#nomeUsuario::placeholder,
+#codigoEntrada::placeholder {
+    color: #555555;
+    opacity: 1;
 }
 
 .avatar {
@@ -51,7 +60,7 @@ body {
     margin-left: -15px;
     cursor: pointer;
     font-size: 30px;
-    color: #555;
+    color: #000000;
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -90,6 +99,7 @@ body {
     height: 45px;
     border: none;
     background-color: #d9d9d9;
+    color: #000000;
     cursor: pointer;
     font-size: 13px;
 }
@@ -98,6 +108,8 @@ body {
     background-color: #bdbdbd;
 }
 
+/* RODAPÉ */
+
 .container > footer {
     width: 100%;
     text-align: center;
@@ -105,6 +117,7 @@ body {
     bottom: 20px;
     left: 0;
     font-size: 18px;
+    color: #000000;
 }
 
 /* TELA DE CRIAÇÃO */
@@ -114,21 +127,24 @@ body {
     min-height: 100vh;
     position: relative;
     padding: 40px;
+    color: #000000;
 }
 
 .cabecalho-sala {
     text-align: center;
+    color: #000000;
 }
 
 .cabecalho-sala p {
     font-size: 14px;
-    color: #666;
+    color: #000000;
     margin-bottom: 10px;
 }
 
 .cabecalho-sala h1 {
     font-size: 32px;
     letter-spacing: 5px;
+    color: #000000;
 }
 
 .jogadores {
@@ -144,6 +160,7 @@ body {
 .jogador {
     width: 120px;
     text-align: center;
+    color: #000000;
 }
 
 .jogador-avatar {
@@ -158,6 +175,7 @@ body {
     margin: auto auto 12px;
     overflow: hidden;
     font-size: 25px;
+    color: #000000;
 }
 
 .jogador-avatar img {
@@ -168,6 +186,7 @@ body {
 
 .jogador p {
     font-size: 15px;
+    color: #000000;
 }
 
 .rodape-sala {
@@ -184,6 +203,7 @@ body {
     height: 50px;
     border: none;
     background-color: #d9d9d9;
+    color: #000000;
     font-size: 14px;
     cursor: pointer;
 }
@@ -210,17 +230,20 @@ body {
     flex-direction: column;
     align-items: center;
     gap: 20px;
+    color: #000000;
 }
 
 .entrada-sala h1 {
     font-size: 22px;
     text-align: center;
+    color: #000000;
 }
 
 #codigoEntrada {
     width: 100%;
     height: 50px;
     background-color: #d9d9d9;
+    color: #000000;
     border: none;
     padding: 15px;
     text-align: center;
@@ -234,6 +257,7 @@ body {
     height: 45px;
     border: none;
     background-color: #d9d9d9;
+    color: #000000;
     cursor: pointer;
 }
 
@@ -278,8 +302,8 @@ body {
         gap: 20px;
     }
 
-   .jogador-avatar {
-    width: 90px;
-    height: 90px;
-}
+    .jogador-avatar {
+        width: 90px;
+        height: 90px;
+    }
 }
