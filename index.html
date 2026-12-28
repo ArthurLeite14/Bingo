@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bingo</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <main class="container">
+
+        <section class="perfil">
+
+            <input
+                type="text"
+                id="nomeUsuario"
+                placeholder="Nome do usuário"
+                maxlength="20"
+            >
+
+            <button
+                class="avatar"
+                id="avatar"
+                aria-label="Adicionar imagem de perfil"
+            >
+                <img id="imagemAvatar" alt="Avatar do jogador">
+                <span id="simboloAvatar">+</span>
+            </button>
+
+            <input
+                type="file"
+                id="arquivoAvatar"
+                accept="image/*"
+                hidden
+            >
+
+        </section>
+
+        <section class="botoes">
+
+            <button id="criarPartida">
+                CRIAR PARTIDA
+            </button>
+
+            <button id="entrarPartida">
+                ENTRAR EM PARTIDA
+            </button>
+
+        </section>
+
+        <footer>
+            <p id="frase">
+                Sorteio, felicidade e diversão!
+            </p>
+        </footer>
+
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>

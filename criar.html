@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bingo - Sala do Anfitrião</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+    <main class="sala-anfitriao">
+
+        <header class="cabecalho-sala">
+            <p>CÓDIGO DA SALA</p>
+            <h1 id="codigoSala">------</h1>
+        </header>
+
+        <section class="jogadores" id="listaJogadores">
+
+            <div class="jogador">
+                <div class="jogador-avatar">
+                    <span>+</span>
+                </div>
+                <p>Anfitrião</p>
+            </div>
+
+        </section>
+
+        <footer class="rodape-sala">
+            <button id="iniciarPartida" disabled>
+                INICIAR PARTIDA
+            </button>
+        </footer>
+
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bingo - Entrar na Sala</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <main class="container">
+
+        <section class="entrada-sala">
+
+            <h1>ENTRAR EM PARTIDA</h1>
+
+            <input
+                type="text"
+                id="codigoEntrada"
+                placeholder="Digite o código da sala"
+                maxlength="8"
+            >
+
+            <button id="confirmarEntrada">
+                ENTRAR
+            </button>
+
+            <button id="voltarInicio" class="botao-voltar">
+                VOLTAR
+            </button>
+
+        </section>
+
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>

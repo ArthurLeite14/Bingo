@@ -1,0 +1,1262 @@
+
+/* ==========================================
+   CONFIGURAÇÕES GERAIS
+========================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+button {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+/* ==========================================
+   TELA PRINCIPAL DO BINGO
+========================================== */
+
+.tela-bingo {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 25px;
+    background-color: #ffffff;
+}
+
+/* CABEÇALHO */
+
+.topo-bingo {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #dedede;
+}
+
+.legenda-codigo {
+    font-size: 11px;
+    color: #777;
+    margin-bottom: 5px;
+}
+
+#codigoSalaBingo {
+    font-size: 23px;
+    letter-spacing: 4px;
+}
+
+.informacao-jogador {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    min-width: 0;
+}
+
+.informacao-jogador img {
+    display: none !important;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: #d9d9d9;
+    border: 1px solid #aaa;
+}
+
+/* ==========================================
+   MENU RADIAL
+========================================== */
+
+.menu-radial {
+    display: none;
+    position: fixed;
+    top: 22px;
+    right: 22px;
+    width: 58px;
+    height: 58px;
+    z-index: 1000;
+}
+
+.botao-menu {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.13);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.botao-engrenagem {
+    top: 5px;
+    right: 5px;
+    width: 52px;
+    height: 52px;
+    background-color: #2e7d32;
+    color: white;
+    font-size: 27px;
+    z-index: 10;
+    transition: transform 0.3s, background-color 0.2s;
+}
+
+.botao-engrenagem:hover {
+    background-color: #256628;
+}
+
+.botao-engrenagem span {
+    display: block;
+    transition: transform 0.4s;
+}
+
+.menu-radial.aberto .botao-engrenagem span {
+    transform: rotate(90deg);
+}
+
+.menu-opcao {
+    z-index: 5;
+    background-color: #ffffff;
+    color: #333333;
+    font-size: 23px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(27px, -27px) scale(0.15) rotate(-45deg);
+
+    transition:
+        transform 0.42s cubic-bezier(0.2, 0.85, 0.3, 1.3),
+        opacity 0.25s,
+        visibility 0.25s,
+        background-color 0.2s;
+}
+
+.menu-opcao:hover {
+    background-color: #e9f3e9;
+}
+
+.menu-radial.aberto .menu-opcao {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate(0, 0) scale(1) rotate(0);
+}
+
+.opcao-itens {
+    top: -3px;
+    right: 76px;
+    transition-delay: 0.04s;
+}
+
+.opcao-jogadores {
+    top: 62px;
+    right: 57px;
+    transition-delay: 0.09s;
+}
+
+.opcao-fechar {
+    top: 83px;
+    right: -5px;
+    transition-delay: 0.14s;
+}
+
+.menu-radial:not(.aberto) .opcao-itens,
+.menu-radial:not(.aberto) .opcao-jogadores,
+.menu-radial:not(.aberto) .opcao-fechar {
+    transition-delay: 0s;
+}
+
+/* ==========================================
+   ÁREA DO SORTEIO
+========================================== */
+
+.area-sorteio {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 35px 15px 40px;
+    text-align: center;
+}
+
+.titulo-sorteio {
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: #777;
+    margin-bottom: 20px;
+}
+
+.imagem-sorteada {
+    width: 240px;
+    height: 240px;
+    background-color: #f0f0f0;
+    border: 1px solid #d5d5d5;
+    border-radius: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.imagem-sorteada span {
+    color: #888;
+    font-size: 14px;
+}
+
+#numeroSorteado {
+    display: none;
+    font-size: 100px;
+    font-weight: bold;
+    color: #2e7d32;
+    line-height: 1;
+}
+
+.imagem-sorteada img {
+    display: none;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 15px;
+}
+
+#nomeItemSorteado {
+    font-size: 20px;
+    margin-top: 15px;
+    overflow-wrap: anywhere;
+}
+
+#botaoSortear {
+    width: 200px;
+    min-height: 48px;
+    margin-top: 25px;
+    border: none;
+    background-color: #d9d9d9;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#botaoSortear:hover:not(:disabled) {
+    background-color: #bdbdbd;
+}
+
+#botaoSortear:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.mensagem-sorteio {
+    min-height: 18px;
+    margin-top: 12px;
+    font-size: 12px;
+    color: #777;
+}
+
+/* ==========================================
+   CARTELA
+========================================== */
+
+.area-cartela {
+    width: 100%;
+    max-width: 650px;
+    margin: 0 auto;
+}
+
+.cabecalho-cartela {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.cabecalho-cartela h2 {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    font-size: 19px;
+    letter-spacing: 1px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+#textoTituloCartela {
+    display: inline;
+}
+
+.icone-cartela {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: #eeeeee;
+    vertical-align: middle;
+}
+
+.icone-cartela img {
+    display: none;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+#avatarCartelaFallback {
+    display: inline;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.cabecalho-cartela p {
+    font-size: 13px;
+    color: #666;
+}
+
+.cartela {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.item-cartela {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 1 / 1;
+    background-color: #f0f0f0;
+    border: 1px solid #d5d5d5;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 5px;
+    transition: background-color 0.2s, border 0.2s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.item-cartela img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.nome-item-cartela {
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    bottom: 3px;
+    padding: 3px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.9);
+    color: #333;
+    font-size: 9px;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.item-cartela.marcado {
+    background-color: #d9ead9;
+    border: 2px solid #2e7d32;
+}
+
+.item-cartela.marcado::after {
+    content: "✓";
+    position: absolute;
+    top: 5px;
+    right: 7px;
+    width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    background-color: #2e7d32;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.item-cartela:disabled {
+    cursor: not-allowed;
+}
+
+/* ==========================================
+   PAINÉIS INTERNOS
+========================================== */
+
+.painel-interno[hidden] {
+    display: none !important;
+}
+
+.painel-interno {
+    width: 100%;
+    max-width: 900px;
+    margin: 45px auto 0;
+    animation: aparecerPainel 0.3s ease;
+}
+
+@keyframes aparecerPainel {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.cabecalho-painel {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.cabecalho-painel h2 {
+    font-size: 20px;
+    letter-spacing: 1px;
+}
+
+.cabecalho-painel p {
+    margin-top: 5px;
+    color: #777;
+    font-size: 13px;
+}
+
+.botao-voltar-painel {
+    width: 43px;
+    height: 43px;
+    border: none;
+    border-radius: 50%;
+    background-color: #eeeeee;
+    color: #333333;
+    font-size: 25px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.botao-voltar-painel:hover {
+    background-color: #dddddd;
+}
+
+/* ==========================================
+   RESUMO DOS ITENS
+========================================== */
+
+.grade-resumo-itens {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    max-width: 600px;
+}
+
+.quadrado-item {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border: 1px solid #d5d5d5;
+    border-radius: 12px;
+    background-color: #f0f0f0;
+    color: #333333;
+    font-size: clamp(20px, 4vw, 30px);
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ==========================================
+   QUADRADO VER TODOS
+========================================== */
+
+.quadrado-mais {
+    border: 1px dashed #999999;
+    background-color: #e8e8e8;
+    color: #555555;
+    cursor: pointer;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.quadrado-mais:hover {
+    background-color: #dddddd;
+}
+
+.quadrado-mais small {
+    font-size: 11px;
+    font-weight: normal;
+}
+
+/* ==========================================
+   GERENCIAMENTO DE ITENS
+========================================== */
+
+.grade-gerenciar-itens {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.quadrado-adicionar {
+    position: relative;
+    background-color: #f3faf3;
+    border: 2px dashed #2e7d32;
+    color: #2e7d32;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    font-size: 30px;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.quadrado-adicionar:hover {
+    background-color: #e2f1e2;
+    transform: scale(1.03);
+}
+
+.quadrado-adicionar small {
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+}
+
+/* QUADRADOS DOS ITENS */
+
+.quadrado-numero {
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px;
+    overflow: hidden;
+    cursor: default;
+    background-color: #f5f5f5;
+}
+
+.numero-item {
+    position: absolute;
+    top: 5px;
+    left: 7px;
+    z-index: 2;
+    font-size: 12px;
+    color: #777;
+}
+
+.imagem-quadrado-item {
+    width: 65%;
+    height: 65%;
+    object-fit: contain;
+    margin-top: 8px;
+}
+
+.nome-quadrado-item {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: normal;
+    color: #444;
+}
+
+/* BOTÃO EDITAR */
+
+.editar-item,
+.remover-item {
+    position: absolute;
+    z-index: 3;
+    width: 25px;
+    height: 25px;
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.editar-item {
+    top: 5px;
+    right: 34px;
+    background-color: #e3e3e3;
+    color: #333;
+}
+
+.editar-item:hover {
+    background-color: #cccccc;
+}
+
+/* BOTÃO REMOVER */
+
+.remover-item {
+    top: 5px;
+    right: 5px;
+    background-color: #f7dddd;
+    color: #b3261e;
+    font-size: 20px;
+}
+
+.remover-item:hover {
+    background-color: #edc2c2;
+}
+
+/* ==========================================
+   BOTÃO VER MAIS / VER MENOS
+========================================== */
+
+.botao-ver-mais {
+    display: block;
+    width: 100%;
+    max-width: 220px;
+    min-height: 42px;
+    margin: 25px auto;
+    border: none;
+    border-radius: 8px;
+    background-color: #eeeeee;
+    color: #333333;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.botao-ver-mais:hover {
+    background-color: #dddddd;
+}
+
+.botao-ver-mais[hidden] {
+    display: none !important;
+}
+
+/* ==========================================
+   EDITOR DE ITEM
+========================================== */
+
+.editor-item-fundo {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    background-color: rgba(0, 0, 0, 0.48);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    animation: aparecerPainel 0.2s ease;
+}
+
+.editor-item-painel {
+    width: 100%;
+    max-width: 420px;
+    max-height: 90vh;
+    max-height: 90svh;
+    overflow-y: auto;
+    background-color: #ffffff;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+.editor-item-painel h3 {
+    margin-bottom: 20px;
+    font-size: 18px;
+    letter-spacing: 1px;
+}
+
+.editor-item-painel input[type="text"] {
+    width: 100%;
+    height: 45px;
+    padding: 0 12px;
+    border: 1px solid #cccccc;
+    border-radius: 7px;
+    outline: none;
+    font-size: 16px;
+}
+
+.editor-item-painel input[type="text"]:focus {
+    border-color: #2e7d32;
+}
+
+.legenda-imagem-item {
+    display: block;
+    margin: 18px 0 8px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #444;
+}
+
+.campo-imagem-item {
+    width: 100%;
+    font-size: 12px;
+}
+
+.preview-imagem-item {
+    width: 100%;
+    height: 130px;
+    margin-top: 15px;
+    border: 1px dashed #cccccc;
+    border-radius: 8px;
+    background-color: #f7f7f7;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.preview-imagem-item img {
+    display: none;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 8px;
+}
+
+.preview-imagem-item.tem-imagem img {
+    display: block;
+}
+
+.preview-imagem-item span {
+    color: #888;
+    font-size: 12px;
+}
+
+.botoes-editor-item {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.botoes-editor-item button {
+    flex: 1;
+    min-height: 44px;
+    border: none;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.botao-cancelar-editor {
+    background-color: #eeeeee;
+    color: #444;
+}
+
+.botao-cancelar-editor:hover {
+    background-color: #dddddd;
+}
+
+.botao-salvar-editor {
+    background-color: #2e7d32;
+    color: #ffffff;
+}
+
+.botao-salvar-editor:hover {
+    background-color: #256628;
+}
+
+/* ==========================================
+   PAINEL DE JOGADORES
+========================================== */
+
+.aviso-jogadores {
+    width: 100%;
+    min-height: 180px;
+    background-color: #f5f5f5;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    padding: 25px;
+    text-align: center;
+    color: #777777;
+}
+
+.aviso-jogadores span {
+    font-size: 35px;
+}
+
+/* ==========================================
+   TABLETS
+========================================== */
+
+@media (min-width: 601px) and (max-width: 900px) {
+
+    .tela-bingo {
+        padding: 22px;
+    }
+
+    .area-cartela {
+        max-width: 620px;
+    }
+
+    .cartela {
+        gap: 9px;
+    }
+
+    .nome-item-cartela {
+        font-size: 9px;
+    }
+
+    .grade-gerenciar-itens {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+/* ==========================================
+   CELULARES - ANDROID E IPHONE
+========================================== */
+
+@media (max-width: 600px) {
+
+    html,
+    body {
+        width: 100%;
+        overflow-x: hidden;
+    }
+
+    .tela-bingo {
+        width: 100%;
+        min-height: 100vh;
+        min-height: 100svh;
+        padding:
+            calc(15px + env(safe-area-inset-top))
+            calc(12px + env(safe-area-inset-right))
+            calc(25px + env(safe-area-inset-bottom))
+            calc(12px + env(safe-area-inset-left));
+    }
+
+    /* CABEÇALHO */
+
+    .topo-bingo {
+        min-height: 48px;
+        padding-bottom: 14px;
+        padding-right: 52px;
+        gap: 8px;
+    }
+
+    .legenda-codigo {
+        font-size: 10px;
+    }
+
+    #codigoSalaBingo {
+        font-size: clamp(16px, 5vw, 19px);
+        letter-spacing: 3px;
+    }
+
+    .informacao-jogador {
+        max-width: 55%;
+        font-size: 11px;
+        gap: 6px;
+        overflow-wrap: anywhere;
+    }
+
+    .informacao-jogador img {
+        display: none !important;
+        width: 32px;
+        height: 32px;
+    }
+
+    /* MENU */
+
+    .menu-radial {
+        top: calc(10px + env(safe-area-inset-top));
+        right: calc(10px + env(safe-area-inset-right));
+        transform: scale(0.88);
+        transform-origin: top right;
+    }
+
+    .botao-menu {
+        min-width: 48px;
+        min-height: 48px;
+    }
+
+    /* SORTEIO */
+
+    .area-sorteio {
+        padding: 28px 5px 30px;
+    }
+
+    .titulo-sorteio {
+        font-size: 11px;
+        letter-spacing: 2px;
+        margin-bottom: 15px;
+    }
+
+    .imagem-sorteada {
+        width: min(190px, 65vw);
+        height: min(190px, 65vw);
+        border-radius: 15px;
+    }
+
+    #numeroSorteado {
+        font-size: clamp(60px, 20vw, 78px);
+    }
+
+    .imagem-sorteada img {
+        padding: 10px;
+    }
+
+    #nomeItemSorteado {
+        max-width: 100%;
+        font-size: 17px;
+    }
+
+    #botaoSortear {
+        width: min(220px, 80%);
+        min-height: 50px;
+        margin-top: 20px;
+        font-size: 14px;
+    }
+
+    .mensagem-sorteio {
+        font-size: 11px;
+    }
+
+    /* CARTELA */
+
+    .area-cartela {
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+
+    .cabecalho-cartela {
+        gap: 6px;
+        margin-bottom: 12px;
+    }
+
+    .cabecalho-cartela h2 {
+        font-size: clamp(14px, 4vw, 16px);
+        letter-spacing: 0.5px;
+        gap: 6px;
+    }
+
+    .cabecalho-cartela p {
+        font-size: 12px;
+    }
+
+    .icone-cartela {
+        width: 27px;
+        height: 27px;
+    }
+
+    #avatarCartelaFallback {
+        font-size: 18px;
+    }
+
+    .cartela {
+        width: 100%;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: clamp(5px, 2vw, 8px);
+    }
+
+    .item-cartela {
+        width: 100%;
+        min-width: 0;
+        border-radius: 7px;
+        padding: 3px;
+    }
+
+    .item-cartela img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .nome-item-cartela {
+        left: 2px;
+        right: 2px;
+        bottom: 2px;
+        padding: 3px 2px;
+        font-size: clamp(7px, 2.3vw, 9px);
+        line-height: 1.15;
+    }
+
+    .item-cartela.marcado::after {
+        top: 4px;
+        right: 4px;
+        width: 19px;
+        height: 19px;
+        font-size: 12px;
+    }
+
+    /* PAINÉIS */
+
+    .painel-interno {
+        width: 100%;
+        margin-top: 28px;
+    }
+
+    .cabecalho-painel {
+        gap: 11px;
+        margin-bottom: 20px;
+    }
+
+    .cabecalho-painel h2 {
+        font-size: 16px;
+    }
+
+    .cabecalho-painel p {
+        font-size: 12px;
+    }
+
+    .botao-voltar-painel {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+    }
+
+    /* RESUMO DOS ITENS */
+
+    .grade-resumo-itens {
+        width: 100%;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 7px;
+    }
+
+    .quadrado-item {
+        border-radius: 8px;
+        font-size: clamp(18px, 6vw, 26px);
+    }
+
+    .quadrado-mais {
+        gap: 3px;
+    }
+
+    .quadrado-mais small {
+        font-size: 9px;
+    }
+
+    /* GERENCIAMENTO */
+
+    .grade-gerenciar-itens {
+        width: 100%;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .quadrado-adicionar {
+        font-size: 26px;
+    }
+
+    .quadrado-adicionar small {
+        font-size: 8px;
+        text-align: center;
+    }
+
+    .quadrado-numero {
+        padding: 6px;
+    }
+
+    .numero-item {
+        top: 4px;
+        left: 5px;
+        font-size: 10px;
+    }
+
+    .imagem-quadrado-item {
+        width: 65%;
+        height: 65%;
+    }
+
+    .nome-quadrado-item {
+        font-size: 9px;
+    }
+
+    .editar-item,
+    .remover-item {
+        width: 27px;
+        height: 27px;
+        min-width: 27px;
+        min-height: 27px;
+    }
+
+    .editar-item {
+        right: 34px;
+    }
+
+    .remover-item {
+        right: 4px;
+    }
+
+    /* VER MAIS */
+
+    .botao-ver-mais {
+        min-height: 46px;
+        margin: 20px auto;
+    }
+
+    /* EDITOR */
+
+    .editor-item-fundo {
+        padding:
+            calc(12px + env(safe-area-inset-top))
+            12px
+            calc(12px + env(safe-area-inset-bottom));
+        overflow-y: auto;
+    }
+
+    .editor-item-painel {
+        width: 100%;
+        max-width: 420px;
+        max-height: 85vh;
+        max-height: 85svh;
+        padding: 19px;
+        border-radius: 12px;
+    }
+
+    .editor-item-painel h3 {
+        font-size: 16px;
+    }
+
+    .editor-item-painel input[type="text"] {
+        font-size: 16px;
+    }
+
+    .preview-imagem-item {
+        height: 110px;
+    }
+
+    .botoes-editor-item {
+        gap: 8px;
+    }
+
+    .botoes-editor-item button {
+        min-height: 46px;
+        font-size: 11px;
+    }
+
+    /* AVISO DE JOGADORES */
+
+    .aviso-jogadores {
+        min-height: 150px;
+        padding: 20px;
+    }
+}
+
+/* ==========================================
+   CELULARES MUITO ESTREITOS
+========================================== */
+
+@media (max-width: 360px) {
+
+    .tela-bingo {
+        padding-left: 9px;
+        padding-right: 9px;
+    }
+
+    .topo-bingo {
+        padding-right: 48px;
+    }
+
+    .informacao-jogador {
+        font-size: 10px;
+    }
+
+    .cartela {
+        gap: 5px;
+    }
+
+    .nome-item-cartela {
+        font-size: 7px;
+        padding: 2px 1px;
+    }
+
+    .item-cartela.marcado::after {
+        width: 17px;
+        height: 17px;
+        font-size: 11px;
+    }
+
+    .grade-gerenciar-itens {
+        gap: 6px;
+    }
+}
+
+/* ==========================================
+   CELULAR NA HORIZONTAL
+========================================== */
+
+@media (max-width: 900px) and (orientation: landscape) {
+
+    .tela-bingo {
+        padding-top: calc(12px + env(safe-area-inset-top));
+    }
+
+    .area-sorteio {
+        padding-top: 18px;
+        padding-bottom: 22px;
+    }
+
+    .imagem-sorteada {
+        width: 150px;
+        height: 150px;
+    }
+
+    #numeroSorteado {
+        font-size: 65px;
+    }
+
+    .area-cartela {
+        max-width: 650px;
+    }
+
+    .painel-interno {
+        margin-top: 20px;
+    }
+}
+
+/* ==========================================
+   ACESSIBILIDADE
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

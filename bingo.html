@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Bingo - Partida</title>
+
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="bingo.css">
+</head>
+
+<body>
+
+    <main class="tela-bingo">
+
+        <!-- CABEÇALHO -->
+
+        <header class="topo-bingo">
+            <div>
+                <p class="legenda-codigo">CÓDIGO DA SALA</p>
+                <h2 id="codigoSalaBingo">------</h2>
+            </div>
+
+            <div class="informacao-jogador">
+                <img id="avatarJogador" alt="Meu avatar">
+                <span id="nomeJogador">Jogador</span>
+            </div>
+        </header>
+
+        <!-- MENU RADIAL DO ANFITRIÃO -->
+
+        <div class="menu-radial" id="menuRadial">
+
+            <button
+                type="button"
+                class="botao-menu menu-opcao opcao-itens"
+                id="abrirItens"
+                title="Itens do bingo"
+                aria-label="Itens do bingo"
+            >
+                <span>▦</span>
+            </button>
+
+            <button
+                type="button"
+                class="botao-menu menu-opcao opcao-jogadores"
+                id="abrirJogadores"
+                title="Jogadores"
+                aria-label="Jogadores"
+            >
+                <span>♟</span>
+            </button>
+
+            <button
+                type="button"
+                class="botao-menu menu-opcao opcao-fechar"
+                id="fecharMenu"
+                title="Fechar"
+                aria-label="Fechar menu"
+            >
+                <span>×</span>
+            </button>
+
+            <button
+                type="button"
+                class="botao-menu botao-engrenagem"
+                id="botaoEngrenagem"
+                aria-label="Abrir configurações"
+                aria-expanded="false"
+            >
+                <span>⚙</span>
+            </button>
+
+        </div>
+
+        <!-- TELA PRINCIPAL -->
+
+        <section id="telaPrincipalBingo">
+
+            <!-- A COLUNA DE AVATARES É CRIADA PELO JAVASCRIPT -->
+
+            <!-- ÁREA DO SORTEIO -->
+
+            <section class="area-sorteio">
+
+                <p class="titulo-sorteio">ITEM SORTEADO</p>
+
+                <div class="imagem-sorteada" id="imagemSorteada">
+                    <span id="mensagemInicial">Aguardando o sorteio...</span>
+                    <div id="numeroSorteado">--</div>
+                    <img id="itemSorteado" alt="Item sorteado">
+                </div>
+
+                <h2 id="nomeItemSorteado">Boa sorte!</h2>
+
+                <button id="botaoSortear">
+                    SORTEAR
+                </button>
+
+                <p id="mensagemSorteio" class="mensagem-sorteio"></p>
+
+            </section>
+
+            <!-- CARTELA DO JOGADOR -->
+
+            <section class="area-cartela">
+
+                <header class="cabecalho-cartela">
+
+                    <h2 id="tituloCartelaJogador">
+
+                        <span id="textoTituloCartela">
+                            CARTELA DE JOGADOR
+                        </span>
+
+                        <span class="icone-cartela">
+                            <img id="avatarCartela" alt="Avatar do jogador">
+                            <span id="avatarCartelaFallback">👤</span>
+                        </span>
+
+                    </h2>
+
+                    <p>
+                        <span id="quantidadeMarcados">0</span> / 24 marcados
+                    </p>
+
+                </header>
+
+                <div class="cartela" id="cartela">
+                    <!-- Imagens geradas pelo JavaScript -->
+                </div>
+
+            </section>
+
+        </section>
+
+        <!-- TELA DE ITENS: VISUALIZAÇÃO COMPACTA -->
+
+        <section class="painel-interno" id="painelItens" hidden>
+
+            <header class="cabecalho-painel">
+
+                <button type="button" class="botao-voltar-painel" id="voltarPrincipal">
+                    ←
+                </button>
+
+                <div>
+                    <h2>ITENS DO BINGO</h2>
+                    <p id="totalItensResumo">39 itens cadastrados</p>
+                </div>
+
+            </header>
+
+            <div class="grade-resumo-itens" id="gradeResumoItens">
+                <!-- Gerado pelo JavaScript -->
+            </div>
+
+        </section>
+
+        <!-- TELA DE TODOS OS ITENS -->
+
+        <section class="painel-interno" id="painelTodosItens" hidden>
+
+            <header class="cabecalho-painel">
+
+                <button type="button" class="botao-voltar-painel" id="voltarItens">
+                    ←
+                </button>
+
+                <div>
+                    <h2>GERENCIAR ITENS</h2>
+                    <p id="totalItensCompleto">39 itens cadastrados</p>
+                </div>
+
+            </header>
+
+            <div class="grade-gerenciar-itens" id="gradeGerenciarItens">
+                <!-- Botão adicionar e itens gerados pelo JavaScript -->
+            </div>
+
+            <button type="button" id="verMaisItens" class="botao-ver-mais" hidden>
+                VER MAIS
+            </button>
+
+        </section>
+
+        <!-- TELA DE JOGADORES -->
+
+        <section class="painel-interno" id="painelJogadores" hidden>
+
+            <header class="cabecalho-painel">
+
+                <button type="button" class="botao-voltar-painel" id="voltarJogadores">
+                    ←
+                </button>
+
+                <div>
+                    <h2>JOGADORES</h2>
+                    <p>Participantes da partida</p>
+                </div>
+
+            </header>
+
+            <div class="aviso-jogadores">
+                <span>♟</span>
+                <p>A visualização dos jogadores será configurada na próxima etapa.</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- SUPABASE -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- JAVASCRIPT DO BINGO -->
+
+    <script src="bingo.js"></script>
+
+</body>
+</html>

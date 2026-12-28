@@ -1,0 +1,285 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    width: 100%;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background-color: #ffffff;
+}
+
+/* TELA INICIAL */
+
+.container {
+    width: 100%;
+    min-height: 100vh;
+    position: relative;
+}
+
+.perfil {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 40px;
+    left: 0;
+}
+
+#nomeUsuario {
+    width: 65%;
+    max-width: 500px;
+    height: 55px;
+    border: none;
+    background-color: #d9d9d9;
+    padding: 15px;
+    font-size: 18px;
+    outline: none;
+}
+
+.avatar {
+    width: 100px;
+    height: 100px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid #888;
+    background-color: #d9d9d9;
+    margin-left: -15px;
+    cursor: pointer;
+    font-size: 30px;
+    color: #555;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+}
+
+.avatar img.visivel {
+    display: block;
+}
+
+#simboloAvatar {
+    position: absolute;
+}
+
+.botoes {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+}
+
+.botoes button {
+    width: 180px;
+    height: 45px;
+    border: none;
+    background-color: #d9d9d9;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.botoes button:hover {
+    background-color: #bdbdbd;
+}
+
+.container > footer {
+    width: 100%;
+    text-align: center;
+    position: absolute;
+    bottom: 20px;
+    left: 0;
+    font-size: 18px;
+}
+
+/* TELA DE CRIAÇÃO */
+
+.sala-anfitriao {
+    width: 100%;
+    min-height: 100vh;
+    position: relative;
+    padding: 40px;
+}
+
+.cabecalho-sala {
+    text-align: center;
+}
+
+.cabecalho-sala p {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.cabecalho-sala h1 {
+    font-size: 32px;
+    letter-spacing: 5px;
+}
+
+.jogadores {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 35px;
+    width: 100%;
+    margin-top: 100px;
+}
+
+.jogador {
+    width: 120px;
+    text-align: center;
+}
+
+.jogador-avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background-color: #d9d9d9;
+    border: 1px solid #aaa;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: auto auto 12px;
+    overflow: hidden;
+    font-size: 25px;
+}
+
+.jogador-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.jogador p {
+    font-size: 15px;
+}
+
+.rodape-sala {
+    position: absolute;
+    bottom: 25px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+#iniciarPartida {
+    width: 220px;
+    height: 50px;
+    border: none;
+    background-color: #d9d9d9;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#iniciarPartida:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+#iniciarPartida:not(:disabled):hover {
+    background-color: #bdbdbd;
+}
+
+/* TELA DE ENTRADA */
+
+.entrada-sala {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.entrada-sala h1 {
+    font-size: 22px;
+    text-align: center;
+}
+
+#codigoEntrada {
+    width: 100%;
+    height: 50px;
+    background-color: #d9d9d9;
+    border: none;
+    padding: 15px;
+    text-align: center;
+    font-size: 16px;
+    outline: none;
+}
+
+#confirmarEntrada,
+.botao-voltar {
+    width: 180px;
+    height: 45px;
+    border: none;
+    background-color: #d9d9d9;
+    cursor: pointer;
+}
+
+#confirmarEntrada:hover,
+.botao-voltar:hover {
+    background-color: #bdbdbd;
+}
+
+/* CELULAR */
+
+@media (max-width: 600px) {
+
+    .botoes {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .botoes button {
+        width: 80%;
+    }
+
+    .perfil {
+        top: 40px;
+    }
+
+    #nomeUsuario {
+        width: 70%;
+        font-size: 15px;
+    }
+
+    .avatar {
+        width: 85px;
+        height: 85px;
+    }
+
+    .sala-anfitriao {
+        padding: 25px 15px;
+    }
+
+    .jogadores {
+        margin-top: 60px;
+        gap: 20px;
+    }
+
+   .jogador-avatar {
+    width: 90px;
+    height: 90px;
+}
+}
