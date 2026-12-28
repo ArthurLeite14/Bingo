@@ -61,7 +61,8 @@ const mensagemSorteio = document.getElementById("mensagemSorteio");
 
 const cartela = document.getElementById("cartela");
 const quantidadeMarcados = document.getElementById("quantidadeMarcados");
-
+const botaoBingo = document.getElementById("botaoBingo");
+const mensagemBingo = document.getElementById("mensagemBingo");
 const menuRadial = document.getElementById("menuRadial");
 const botaoEngrenagem = document.getElementById("botaoEngrenagem");
 const abrirItens = document.getElementById("abrirItens");
@@ -91,6 +92,8 @@ const verMaisItens = document.getElementById("verMaisItens");
 
 const elementosEssenciais = [
     elementoCodigo,
+    botaoBingo,
+    mensagemBingo,
     elementoNome,
     elementoAvatar,
     tituloCartelaJogador,
@@ -1481,7 +1484,82 @@ function atualizarEstadoSorteio() {
             "Todos os itens foram sorteados!";
     }
 }
+// ==========================================
+// MECÂNICA DO BINGO
+// ==========================================
 
+const POSICAO_CASA_LIVRE = 12;
+
+const sequenciasVencedoras = [
+    // Linhas horizontais
+    [0, 1, 2, 3, 4],
+    [5, 6, 7, 8, 9],
+    [10, 11, 12, 13, 14],
+    [15, 16, 17, 18, 19],
+    [20, 21, 22, 23, 24],
+
+    // Colunas verticais
+    [0, 5, 10, 15, 20],
+    [1, 6, 11, 16, 21],
+    [2, 7, 12, 17, 22],
+    [3, 8, 13, 18, 23],
+    [4, 9, 14, 19, 24],
+
+    // Diagonais
+    [0, 6, 12, 18, 24],
+    [4, 8, 12, 16, 20]
+];
+
+function posicaoEstaMarcada(posicao) {
+    // A casa central é sempre considerada marcada.
+    if (posicao === POSICAO_CASA_LIVRE) {
+        return true;
+    }
+
+    // Converte a posição da cartela para o índice dos 24 itens.
+    const indiceItem = posicao < POSICAO_CASA_LIVRE
+        ? posicao
+        : posicao - 1;
+
+    const idItem = itensCartela[indiceItem];
+
+    return idItem !== undefined &&
+        itensMarcados.includes(idItem);
+}
+
+function verificarBingo() {
+    return sequenciasVencedoras.some(sequencia =>
+        sequencia.every(posicao => posicaoEstaMarcada(posicao))
+    );
+}
+
+function atualizarEstadoBingo() {
+    if (ehAnfitriao || !botaoBingo) return;
+
+    botaoBingo.hidden = false;
+
+    const bingoCompleto = verificarBingo();
+
+    botaoBingo.disabled = !bingoCompleto;
+
+    if (!bingoCompleto && mensagemBingo) {
+        mensagemBingo.textContent = "";
+    }
+}
+
+function confirmarBingo() {
+    if (ehAnfitriao || !verificarBingo()) return;
+
+    mensagemBingo.textContent =
+        "BINGO! Você completou uma sequência!";
+
+    console.log(
+        "BINGO local confirmado por:",
+        nomeJogador
+    );
+}
+
+botaoBingo.addEventListener("click", confirmarBingo);
 // ==========================================
 // CONTADOR DA CARTELA
 // ==========================================
@@ -1489,9 +1567,11 @@ function atualizarEstadoSorteio() {
 function atualizarContador() {
     if (ehAnfitriao) return;
 
-    quantidadeMarcados.textContent = itensMarcados.length;
-}
+    // A casa LIVRE conta como uma casa marcada.
+    quantidadeMarcados.textContent = itensMarcados.length + 1;
 
+    atualizarEstadoBingo();
+}
 // ==========================================
 // MARCAR ITEM NA CARTELA
 // ==========================================
@@ -1518,6 +1598,7 @@ function marcarItem(id, elemento) {
     atualizarContador();
 
     mensagemSorteio.textContent = "";
+    mensagemBingo.textContent = "";
 }
 
 // ==========================================
@@ -1532,12 +1613,53 @@ function montarCartela() {
 
     cartela.innerHTML = "";
 
-    itensCartela.forEach(id => {
+    // Garante que o botão fique visível, mas bloqueado
+    // até que uma sequência vencedora seja completada.
+    botaoBingo.hidden = false;
+
+    for (let posicao = 0; posicao < 25; posicao++) {
+
+        // ==========================================
+        // CASA LIVRE CENTRAL
+        // ==========================================
+
+        if (posicao === POSICAO_CASA_LIVRE) {
+            const casaLivre = document.createElement("div");
+
+            casaLivre.className =
+                "item-cartela casa-livre marcado";
+
+            casaLivre.setAttribute(
+                "aria-label",
+                "Casa livre, marcada automaticamente"
+            );
+
+            const legenda = document.createElement("small");
+
+            legenda.className = "nome-item-cartela";
+            legenda.textContent = "LIVRE";
+
+            casaLivre.appendChild(legenda);
+            cartela.appendChild(casaLivre);
+
+            continue;
+        }
+
+        // ==========================================
+        // ITENS NORMAIS
+        // ==========================================
+
+        const indiceItem = posicao < POSICAO_CASA_LIVRE
+            ? posicao
+            : posicao - 1;
+
+        const id = itensCartela[indiceItem];
+
         const item = todosItens.find(
             elemento => elemento.id === id
         );
 
-        if (!item) return;
+        if (!item) continue;
 
         const botao = document.createElement("button");
 
@@ -1560,6 +1682,7 @@ function montarCartela() {
         };
 
         const legenda = document.createElement("small");
+
         legenda.className = "nome-item-cartela";
         legenda.textContent = item.nome;
 
@@ -1575,7 +1698,7 @@ function montarCartela() {
         });
 
         cartela.appendChild(botao);
-    });
+    }
 
     atualizarContador();
 }

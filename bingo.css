@@ -274,7 +274,7 @@ button {
 }
 
 /* ==========================================
-   CARTELA
+   CARTELA 5 X 5
 ========================================== */
 
 .area-cartela {
@@ -341,12 +341,16 @@ button {
     color: #666;
 }
 
+/* GRADE 5 X 5 */
+
 .cartela {
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 10px;
 }
+
+/* CASAS DA CARTELA */
 
 .item-cartela {
     position: relative;
@@ -388,6 +392,8 @@ button {
     white-space: nowrap;
 }
 
+/* CASA MARCADA */
+
 .item-cartela.marcado {
     background-color: #d9ead9;
     border: 2px solid #2e7d32;
@@ -412,6 +418,106 @@ button {
 
 .item-cartela:disabled {
     cursor: not-allowed;
+}
+
+/* CASA LIVRE */
+
+.item-cartela.casa-livre {
+    background-color: #e4f0e4;
+    border: 2px solid #2e7d32;
+    color: #256628;
+    cursor: default;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    padding: 5px;
+}
+
+.item-cartela.casa-livre::before {
+    content: "★";
+    font-size: clamp(18px, 4vw, 30px);
+    color: #2e7d32;
+}
+
+.item-cartela.casa-livre::after {
+    content: none;
+}
+
+.item-cartela.casa-livre .nome-item-cartela {
+    position: static;
+    width: 100%;
+    padding: 0;
+    background: transparent;
+    color: #256628;
+    font-size: clamp(9px, 2vw, 13px);
+    font-weight: bold;
+    text-align: center;
+    white-space: normal;
+}
+
+/* ==========================================
+   BOTÃO BINGO
+========================================== */
+
+.botao-bingo {
+    display: block;
+    width: 100%;
+    max-width: 260px;
+    min-height: 55px;
+    margin: 22px auto 0;
+    border: none;
+    border-radius: 10px;
+    background-color: #2e7d32;
+    color: #ffffff;
+    font-size: 19px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(46, 125, 50, 0.2);
+    transition:
+        background-color 0.2s,
+        transform 0.2s,
+        opacity 0.2s,
+        box-shadow 0.2s;
+}
+
+.botao-bingo:hover:not(:disabled) {
+    background-color: #256628;
+    transform: scale(1.04);
+    box-shadow: 0 6px 16px rgba(46, 125, 50, 0.3);
+}
+
+.botao-bingo:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.botao-bingo:disabled {
+    background-color: #bdbdbd;
+    color: #eeeeee;
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.botao-bingo[hidden] {
+    display: none !important;
+}
+
+/* MENSAGEM DO BINGO */
+
+.mensagem-bingo {
+    min-height: 20px;
+    margin-top: 12px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: bold;
+    color: #2e7d32;
+}
+
+.mensagem-bingo:empty {
+    display: none;
 }
 
 /* ==========================================
@@ -985,8 +1091,8 @@ button {
 
     .cartela {
         width: 100%;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: clamp(5px, 2vw, 8px);
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: clamp(4px, 1.5vw, 8px);
     }
 
     .item-cartela {
@@ -1006,16 +1112,43 @@ button {
         left: 2px;
         right: 2px;
         bottom: 2px;
-        padding: 3px 2px;
-        font-size: clamp(7px, 2.3vw, 9px);
+        padding: 2px 1px;
+        font-size: clamp(6px, 1.8vw, 9px);
         line-height: 1.15;
     }
 
     .item-cartela.marcado::after {
-        top: 4px;
-        right: 4px;
-        width: 19px;
-        height: 19px;
+        top: 3px;
+        right: 3px;
+        width: 17px;
+        height: 17px;
+        font-size: 11px;
+    }
+
+    .item-cartela.casa-livre {
+        gap: 2px;
+        padding: 2px;
+    }
+
+    .item-cartela.casa-livre::before {
+        font-size: clamp(15px, 5vw, 23px);
+    }
+
+    .item-cartela.casa-livre .nome-item-cartela {
+        font-size: clamp(7px, 2vw, 10px);
+    }
+
+    /* BOTÃO BINGO */
+
+    .botao-bingo {
+        width: 85%;
+        max-width: 260px;
+        min-height: 50px;
+        margin-top: 17px;
+        font-size: 17px;
+    }
+
+    .mensagem-bingo {
         font-size: 12px;
     }
 
@@ -1193,18 +1326,22 @@ button {
     }
 
     .cartela {
-        gap: 5px;
+        gap: 4px;
     }
 
     .nome-item-cartela {
-        font-size: 7px;
+        font-size: 6px;
         padding: 2px 1px;
     }
 
     .item-cartela.marcado::after {
-        width: 17px;
-        height: 17px;
-        font-size: 11px;
+        width: 15px;
+        height: 15px;
+        font-size: 10px;
+    }
+
+    .item-cartela.casa-livre::before {
+        font-size: 15px;
     }
 
     .grade-gerenciar-itens {

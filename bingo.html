@@ -79,8 +79,6 @@
 
         <section id="telaPrincipalBingo">
 
-            <!-- A COLUNA DE AVATARES É CRIADA PELO JAVASCRIPT -->
-
             <!-- ÁREA DO SORTEIO -->
 
             <section class="area-sorteio">
@@ -123,14 +121,30 @@
                     </h2>
 
                     <p>
-                        <span id="quantidadeMarcados">0</span> / 24 marcados
+                        <span id="quantidadeMarcados">1</span> / 25 marcados
                     </p>
 
                 </header>
 
                 <div class="cartela" id="cartela">
-                    <!-- Imagens geradas pelo JavaScript -->
+                    <!-- Cartela 5x5 gerada pelo JavaScript -->
                 </div>
+
+                <button
+                    type="button"
+                    id="botaoBingo"
+                    class="botao-bingo"
+                    disabled
+                    hidden
+                >
+                    BINGO!
+                </button>
+
+                <p
+                    id="mensagemBingo"
+                    class="mensagem-bingo"
+                    aria-live="polite"
+                ></p>
 
             </section>
 
