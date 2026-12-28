@@ -560,6 +560,133 @@ function salvarDados(chave, dados) {
 }
 
 // ==========================================
+// CARREGAR CONFIGURAÇÕES COMPARTILHADAS
+// ==========================================
+
+async function carregarConfiguracoesCompartilhadas() {
+    if (salaId === "sem-sala") {
+        throw new Error("Sala não identificada.");
+    }
+
+    const { data, error } = await supabaseClient
+        .from("sala_configuracoes")
+        .select("itens")
+        .eq("sala_id", salaId)
+        .maybeSingle();
+
+    if (error) {
+        console.error("Erro ao buscar configurações:", error);
+        throw error;
+    }
+
+    if (!data || !Array.isArray(data.itens) || data.itens.length === 0) {
+        throw new Error("Não foram encontradas configurações para esta sala.");
+    }
+
+    const itens = data.itens
+        .filter(item =>
+            item &&
+            Number.isInteger(Number(item.id)) &&
+            Number(item.id) > 0 &&
+            typeof item.nome === "string"
+        )
+        .map(item => ({
+            id: Number(item.id),
+            nome: item.nome,
+            imagem: item.imagem || ""
+        }));
+
+    if (itens.length < TOTAL_CARTELA) {
+        throw new Error("A configuração precisa ter pelo menos 24 itens.");
+    }
+
+    const ids = itens.map(item => item.id);
+
+    if (new Set(ids).size !== ids.length) {
+        throw new Error("Existem itens com IDs duplicados.");
+    }
+
+    const lista = itens.map(item => item.id);
+
+    const detalhes = {};
+
+    itens.forEach(item => {
+        detalhes[item.id] = {
+            nome: item.nome,
+            imagem: item.imagem
+        };
+    });
+
+    salvarDados(chaveItens, lista);
+    salvarDados(chaveDetalhesItens, detalhes);
+
+    return true;
+}
+
+// ==========================================
+// CARREGAR CONFIGURAÇÕES COMPARTILHADAS
+// ==========================================
+
+async function carregarConfiguracoesCompartilhadas() {
+    if (salaId === "sem-sala") {
+        throw new Error("Sala não identificada.");
+    }
+
+    const { data, error } = await supabaseClient
+        .from("sala_configuracoes")
+        .select("itens")
+        .eq("sala_id", salaId)
+        .maybeSingle();
+
+    if (error) {
+        console.error("Erro ao buscar configurações:", error);
+        throw error;
+    }
+
+    if (!data || !Array.isArray(data.itens) || data.itens.length === 0) {
+        throw new Error("Não foram encontradas configurações para esta sala.");
+    }
+
+    const itens = data.itens
+        .filter(item =>
+            item &&
+            Number.isInteger(Number(item.id)) &&
+            Number(item.id) > 0 &&
+            typeof item.nome === "string"
+        )
+        .map(item => ({
+            id: Number(item.id),
+            nome: item.nome,
+            imagem: item.imagem || ""
+        }));
+
+    if (itens.length < TOTAL_CARTELA) {
+        throw new Error("A configuração precisa ter pelo menos 24 itens.");
+    }
+
+    const ids = itens.map(item => item.id);
+
+    if (new Set(ids).size !== ids.length) {
+        throw new Error("Existem itens com IDs duplicados.");
+    }
+
+    const lista = itens.map(item => item.id);
+
+    const detalhes = {};
+
+    itens.forEach(item => {
+        detalhes[item.id] = {
+            nome: item.nome,
+            imagem: item.imagem
+        };
+    });
+
+    salvarDados(chaveItens, lista);
+    salvarDados(chaveDetalhesItens, detalhes);
+
+    return true;
+
+// ==========================================
 // LISTA DE ITENS DO BINGO
 // ==========================================
 
