@@ -1,12 +1,269 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bingo - Sala do Anfitrião</title>
     <link rel="stylesheet" href="./styles.css">
+
+    <style>
+        .botao-configuracoes {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 52px;
+            height: 52px;
+            border: none;
+            border-radius: 50%;
+            background: #333;
+            color: white;
+            font-size: 27px;
+            cursor: pointer;
+            z-index: 20;
+            box-shadow: 0 3px 10px #0003;
+        }
+
+        .botao-configuracoes:hover {
+            transform: rotate(30deg);
+        }
+
+        .configuracoes-fundo {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: #0009;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .configuracoes-fundo[hidden] {
+            display: none;
+        }
+
+        .configuracoes-painel {
+            width: 100%;
+            max-width: 650px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: #fff;
+            border-radius: 18px;
+            padding: 22px;
+            box-sizing: border-box;
+        }
+
+        .configuracoes-cabecalho {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .configuracoes-cabecalho h2 {
+            margin: 0;
+            font-size: 21px;
+        }
+
+        .configuracoes-cabecalho p {
+            margin: 5px 0 0;
+            font-size: 13px;
+            color: #777;
+        }
+
+        .fechar-configuracoes {
+            border: none;
+            background: transparent;
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .botao-adicionar-config {
+            width: 100%;
+            padding: 13px;
+            border: 2px dashed #888;
+            border-radius: 12px;
+            background: #f7f7f7;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+
+        .lista-configuracoes-itens {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px;
+        }
+
+        .config-item {
+            position: relative;
+            min-width: 0;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+            background: #fafafa;
+        }
+
+        .config-item img {
+            width: 100%;
+            height: 90px;
+            object-fit: contain;
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .config-item strong {
+            display: block;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .config-item small {
+            display: block;
+            color: #888;
+            margin-top: 3px;
+        }
+
+        .config-item-acoes {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .config-item-acoes button {
+            flex: 1;
+            padding: 8px 4px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .config-editar {
+            background: #e8e8e8;
+        }
+
+        .config-remover {
+            background: #f5dada;
+            color: #8c2020;
+        }
+
+        .config-status {
+            min-height: 20px;
+            font-size: 13px;
+            color: #555;
+            margin: 10px 0;
+        }
+
+        .editor-config-fundo {
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            background: #000a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .editor-config-painel {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            padding: 22px;
+            border-radius: 16px;
+            box-sizing: border-box;
+        }
+
+        .editor-config-painel h3 {
+            margin-top: 0;
+        }
+
+        .editor-config-painel input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            margin: 10px 0;
+        }
+
+        .editor-config-painel input[type="file"] {
+            width: 100%;
+            margin: 12px 0;
+        }
+
+        .editor-config-preview {
+            height: 150px;
+            border: 1px dashed #bbb;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: #888;
+            margin: 12px 0;
+        }
+
+        .editor-config-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .editor-config-acoes {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .editor-config-acoes button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .editor-cancelar {
+            background: #e8e8e8;
+        }
+
+        .editor-salvar {
+            background: #2e7d32;
+            color: white;
+        }
+
+        .editor-config-acoes button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 500px) {
+            .botao-configuracoes {
+                top: 12px;
+                right: 12px;
+                width: 46px;
+                height: 46px;
+            }
+
+            .configuracoes-painel {
+                padding: 16px;
+            }
+
+            .lista-configuracoes-itens {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+    </style>
 </head>
+
 <body>
 
     <main class="sala-anfitriao">
@@ -34,8 +291,70 @@
         </footer>
 
     </main>
+
+    <!-- BOTÃO DE CONFIGURAÇÕES -->
+
+    <button
+        type="button"
+        id="botaoConfiguracoes"
+        class="botao-configuracoes"
+        aria-label="Configurar itens"
+        title="Configurar itens"
+    >
+        ⚙
+    </button>
+
+    <!-- PAINEL DE CONFIGURAÇÕES -->
+
+    <section
+        class="configuracoes-fundo"
+        id="painelConfiguracoesSala"
+        hidden
+    >
+
+        <div class="configuracoes-painel">
+
+            <header class="configuracoes-cabecalho">
+                <div>
+                    <h2>CONFIGURAÇÕES DO BINGO</h2>
+                    <p>Personalize os itens antes de iniciar a partida.</p>
+                </div>
+
+                <button
+                    type="button"
+                    class="fechar-configuracoes"
+                    id="fecharConfiguracoes"
+                    aria-label="Fechar configurações"
+                >
+                    ×
+                </button>
+            </header>
+
+            <button
+                type="button"
+                class="botao-adicionar-config"
+                id="adicionarItemConfig"
+            >
+                + ADICIONAR ITEM
+            </button>
+
+            <p id="statusConfiguracoes" class="config-status">
+                Carregando configurações...
+            </p>
+
+            <div
+                class="lista-configuracoes-itens"
+                id="listaConfiguracoesItens"
+            ></div>
+
+        </div>
+
+    </section>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="script.js"></script>
+    <script src="configuracao-sala.js"></script>
 
 </body>
 </html>
+
