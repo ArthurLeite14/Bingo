@@ -1646,5 +1646,4 @@ window.addEventListener("beforeunload", function () {
     if (canalJogadores) {
         supabaseClient.removeChannel(canalJogadores);
     }
-});
-
+})};
