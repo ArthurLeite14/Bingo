@@ -34,7 +34,6 @@ const papelSala = (
 
 const ehAnfitriao = papelSala === "anfitriao";
 
-// Identificar o tipo de tela no documento
 document.body.classList.toggle("eh-anfitriao", ehAnfitriao);
 document.body.classList.toggle("eh-jogador", !ehAnfitriao);
 
@@ -104,11 +103,20 @@ const elementosEssenciais = [
     quantidadeMarcados,
     menuRadial,
     botaoEngrenagem,
+    abrirItens,
+    abrirJogadores,
+    fecharMenu,
     imagemSorteada,
     mensagemInicial,
     numeroSorteado,
     itemSorteado,
     nomeItemSorteado,
+    painelItens,
+    painelTodosItens,
+    painelJogadores,
+    voltarPrincipal,
+    voltarItens,
+    voltarJogadores,
     gradeResumoItens,
     gradeGerenciarItens,
     totalItensResumo,
@@ -121,6 +129,7 @@ if (elementosEssenciais.some(elemento => !elemento)) {
     console.error(
         "Erro: um ou mais elementos necessários não foram encontrados no HTML."
     );
+
     throw new Error("Estrutura HTML incompleta.");
 }
 
@@ -135,7 +144,6 @@ textoTituloCartela.textContent = `CARTELA DE ${nomeJogador}`;
 
 elementoAvatar.style.display = "none";
 
-// Avatar da cartela: somente jogadores
 if (!ehAnfitriao) {
     if (avatarJogador) {
         avatarCartela.src = avatarJogador;
@@ -158,9 +166,9 @@ if (!ehAnfitriao) {
 
 if (ehAnfitriao) {
     botaoSortear.style.display = "block";
-    botaoSortear.disabled = false;
+    botaoSortear.disabled = true;
     menuRadial.style.display = "flex";
-    mensagemSorteio.textContent = "";
+    mensagemSorteio.textContent = "Carregando partida...";
 } else {
     botaoSortear.style.display = "none";
     menuRadial.style.display = "none";
@@ -177,39 +185,7 @@ if (ehAnfitriao) {
 }
 
 // ==========================================
-// AVATARES DOS JOGADORES
-// ==========================================
-
-const colunaAvatares = document.createElement("aside");
-
-colunaAvatares.id = "colunaAvatares";
-colunaAvatares.className = "coluna-avatares";
-
-colunaAvatares.innerHTML = `
-    <p class="titulo-avatares">JOGADORES</p>
-    <div id="listaAvataresBingo" class="lista-avatares-bingo"></div>
-    <p id="contadorAvatares" class="contador-avatares">0 jogadores</p>
-`;
-
-const listaAvataresBingo = colunaAvatares.querySelector(
-    "#listaAvataresBingo"
-);
-
-const contadorAvatares = colunaAvatares.querySelector(
-    "#contadorAvatares"
-);
-
-if (ehAnfitriao) {
-    telaPrincipalBingo.insertBefore(
-        colunaAvatares,
-        telaPrincipalBingo.firstChild
-    );
-} else {
-    colunaAvatares.hidden = true;
-}
-
-// ==========================================
-// ESTILO DA TELA DO ANFITRIÃO
+// ESTILOS DOS AVATARES E CORES
 // ==========================================
 
 const estiloAvatares = document.createElement("style");
@@ -217,6 +193,19 @@ const estiloAvatares = document.createElement("style");
 estiloAvatares.textContent = `
     #telaPrincipalBingo[hidden] {
         display: none !important;
+    }
+
+    /* CORES DOS TEXTOS */
+
+    body.eh-anfitriao #telaPrincipalBingo,
+    body.eh-anfitriao #telaPrincipalBingo p,
+    body.eh-anfitriao #telaPrincipalBingo span,
+    body.eh-anfitriao #telaPrincipalBingo small,
+    body.eh-anfitriao #telaPrincipalBingo h1,
+    body.eh-anfitriao #telaPrincipalBingo h2,
+    body.eh-anfitriao #telaPrincipalBingo h3,
+    body.eh-anfitriao #telaPrincipalBingo label {
+        color: #000000 !important;
     }
 
     #colunaAvatares {
@@ -229,6 +218,7 @@ estiloAvatares.textContent = `
         padding: 8px 3px;
         box-sizing: border-box;
         overflow: hidden;
+        color: #000000;
     }
 
     #colunaAvatares[hidden] {
@@ -242,6 +232,7 @@ estiloAvatares.textContent = `
         font-weight: 800;
         letter-spacing: 0.5px;
         margin: 0 0 3px;
+        color: #000000 !important;
     }
 
     #listaAvataresBingo {
@@ -287,7 +278,7 @@ estiloAvatares.textContent = `
     .avatar-jogador-bingo .avatar-fallback-bingo {
         font-size: 23px;
         font-weight: 700;
-        color: #555;
+        color: #000000 !important;
     }
 
     .avatar-jogador-bingo:nth-child(odd) {
@@ -308,10 +299,9 @@ estiloAvatares.textContent = `
         font-size: 10px;
         text-align: center;
         margin: 0;
-        opacity: 0.75;
+        opacity: 1 !important;
+        color: #000000 !important;
     }
-
-    /* ANFITRIÃO: SOMENTE AVATARES E SORTEIO */
 
     body.eh-anfitriao #telaPrincipalBingo:not([hidden]) {
         display: grid !important;
@@ -332,13 +322,9 @@ estiloAvatares.textContent = `
         width: 100%;
     }
 
-    /* Remove completamente a cartela do anfitrião */
-
     body.eh-anfitriao #telaPrincipalBingo > .area-cartela {
         display: none !important;
     }
-
-    /* JOGADORES: CARTELA NORMAL */
 
     body.eh-jogador #colunaAvatares {
         display: none !important;
@@ -378,6 +364,38 @@ estiloAvatares.textContent = `
 `;
 
 document.head.appendChild(estiloAvatares);
+
+// ==========================================
+// AVATARES DOS JOGADORES
+// ==========================================
+
+const colunaAvatares = document.createElement("aside");
+
+colunaAvatares.id = "colunaAvatares";
+colunaAvatares.className = "coluna-avatares";
+
+colunaAvatares.innerHTML = `
+    <p class="titulo-avatares">JOGADORES</p>
+    <div id="listaAvataresBingo" class="lista-avatares-bingo"></div>
+    <p id="contadorAvatares" class="contador-avatares">0 jogadores</p>
+`;
+
+const listaAvataresBingo = colunaAvatares.querySelector(
+    "#listaAvataresBingo"
+);
+
+const contadorAvatares = colunaAvatares.querySelector(
+    "#contadorAvatares"
+);
+
+if (ehAnfitriao) {
+    telaPrincipalBingo.insertBefore(
+        colunaAvatares,
+        telaPrincipalBingo.firstChild
+    );
+} else {
+    colunaAvatares.hidden = true;
+}
 
 // ==========================================
 // TAMANHO DINÂMICO DOS AVATARES
@@ -452,7 +470,6 @@ function renderizarAvatares(jogadores) {
         nome.textContent = jogador.nome;
 
         avatar.appendChild(nome);
-
         listaAvataresBingo.appendChild(avatar);
     });
 
@@ -487,7 +504,7 @@ async function atualizarAvataresJogadores() {
 }
 
 // ==========================================
-// ATUALIZAÇÃO EM TEMPO REAL DOS AVATARES
+// TEMPO REAL DOS AVATARES
 // ==========================================
 
 function conectarAvataresJogadores() {
@@ -497,7 +514,6 @@ function conectarAvataresJogadores() {
 
     canalJogadores = supabaseClient
         .channel("avatares-bingo-" + salaId)
-
         .on(
             "postgres_changes",
             {
@@ -510,7 +526,6 @@ function conectarAvataresJogadores() {
                 atualizarAvataresJogadores();
             }
         )
-
         .subscribe(status => {
             console.log("Conexão dos avatares:", status);
 
@@ -518,10 +533,6 @@ function conectarAvataresJogadores() {
                 atualizarAvataresJogadores();
             }
         });
-}
-
-if (ehAnfitriao) {
-    conectarAvataresJogadores();
 }
 
 // ==========================================
@@ -558,160 +569,6 @@ function salvarDados(chave, dados) {
         return false;
     }
 }
-
-// ==========================================
-// CARREGAR CONFIGURAÇÕES COMPARTILHADAS
-// ==========================================
-
-async function carregarConfiguracoesCompartilhadas() {
-    console.log("Buscando configurações da sala:", salaId);
-
-    const { data, error } = await supabaseClient
-        .from("sala_configuracoes")
-        .select("itens")
-        .eq("sala_id", salaId)
-        .maybeSingle();
-
-    if (error) {
-        console.error("Erro ao buscar configurações:", error);
-        throw error;
-    }
-
-    if (!data || data.itens == null) {
-        throw new Error(
-            "Esta sala ainda não possui configurações salvas no Supabase."
-        );
-    }
-
-    let itensRecebidos = data.itens;
-
-    // Aceita JSONB em formato de texto ou array.
-    if (typeof itensRecebidos === "string") {
-        try {
-            itensRecebidos = JSON.parse(itensRecebidos);
-        } catch (erro) {
-            console.error("Erro ao interpretar JSON dos itens:", erro);
-            throw new Error("As configurações da sala possuem JSON inválido.");
-        }
-    }
-
-    if (!Array.isArray(itensRecebidos)) {
-        console.error("Formato recebido:", itensRecebidos);
-        throw new Error("O formato dos itens da sala é inválido.");
-    }
-
-    const itens = itensRecebidos
-        .filter(item =>
-            item &&
-            Number.isInteger(Number(item.id)) &&
-            Number(item.id) > 0 &&
-            typeof item.nome === "string" &&
-            item.nome.trim() !== ""
-        )
-        .map(item => ({
-            id: Number(item.id),
-            nome: item.nome.trim(),
-            imagem: item.imagem || ""
-        }));
-
-    if (itens.length < TOTAL_CARTELA) {
-        throw new Error("A sala precisa ter pelo menos 24 itens.");
-    }
-
-    const ids = itens.map(item => item.id);
-
-    if (new Set(ids).size !== ids.length) {
-        throw new Error("Existem IDs duplicados nas configurações.");
-    }
-
-    listaIdsItens = ids.sort((a, b) => a - b);
-
-    detalhesItens = {};
-
-    itens.forEach(item => {
-        detalhesItens[item.id] = {
-            nome: item.nome,
-            imagem: item.imagem
-        };
-    });
-
-    salvarDados(chaveItens, listaIdsItens);
-    salvarDados(chaveDetalhesItens, detalhesItens);
-
-    atualizarListaItens();
-
-    console.log(
-        "Configurações carregadas:",
-        listaIdsItens.length,
-        "itens."
-    );
-
-    return true;
-}
-
-
-// ==========================================
-// CARREGAR CONFIGURAÇÕES COMPARTILHADAS
-// ==========================================
-
-async function carregarConfiguracoesCompartilhadas() {
-    if (salaId === "sem-sala") {
-        throw new Error("Sala não identificada.");
-    }
-
-    const { data, error } = await supabaseClient
-        .from("sala_configuracoes")
-        .select("itens")
-        .eq("sala_id", salaId)
-        .maybeSingle();
-
-    if (error) {
-        console.error("Erro ao buscar configurações:", error);
-        throw error;
-    }
-
-    if (!data || !Array.isArray(data.itens) || data.itens.length === 0) {
-        throw new Error("Não foram encontradas configurações para esta sala.");
-    }
-
-    const itens = data.itens
-        .filter(item =>
-            item &&
-            Number.isInteger(Number(item.id)) &&
-            Number(item.id) > 0 &&
-            typeof item.nome === "string"
-        )
-        .map(item => ({
-            id: Number(item.id),
-            nome: item.nome,
-            imagem: item.imagem || ""
-        }));
-
-    if (itens.length < TOTAL_CARTELA) {
-        throw new Error("A configuração precisa ter pelo menos 24 itens.");
-    }
-
-    const ids = itens.map(item => item.id);
-
-    if (new Set(ids).size !== ids.length) {
-        throw new Error("Existem itens com IDs duplicados.");
-    }
-
-    const lista = itens.map(item => item.id);
-
-    const detalhes = {};
-
-    itens.forEach(item => {
-        detalhes[item.id] = {
-            nome: item.nome,
-            imagem: item.imagem
-        };
-    });
-
-    salvarDados(chaveItens, lista);
-    salvarDados(chaveDetalhesItens, detalhes);
-
-    return true;
 
 // ==========================================
 // LISTA DE ITENS DO BINGO
@@ -769,7 +626,7 @@ function obterItem(id) {
     return {
         id: id,
         nome: detalhes.nome || `Item ${formatarNumero(id)}`,
-        imagem: detalhes.imagem || `assets/item${formatarNumero(id)}.png`
+        imagem: detalhes.imagem || ""
     };
 }
 
@@ -777,7 +634,91 @@ function atualizarListaItens() {
     todosItens = listaIdsItens.map(id => obterItem(id));
 }
 
-atualizarListaItens();
+// ==========================================
+// CARREGAR CONFIGURAÇÕES COMPARTILHADAS
+// ==========================================
+
+async function carregarConfiguracoesCompartilhadas() {
+    if (salaId === "sem-sala") {
+        throw new Error("Sala não identificada.");
+    }
+
+    console.log("Buscando configurações da sala:", salaId);
+
+    const { data, error } = await supabaseClient
+        .from("sala_configuracoes")
+        .select("itens")
+        .eq("sala_id", salaId)
+        .maybeSingle();
+
+    if (error) {
+        console.error("Erro ao buscar configurações:", error);
+        throw error;
+    }
+
+    if (!data || data.itens == null) {
+        throw new Error(
+            "Esta sala ainda não possui configurações salvas."
+        );
+    }
+
+    let itensRecebidos = data.itens;
+
+    if (typeof itensRecebidos === "string") {
+        try {
+            itensRecebidos = JSON.parse(itensRecebidos);
+        } catch (erro) {
+            throw new Error("O JSON dos itens da sala é inválido.");
+        }
+    }
+
+    if (!Array.isArray(itensRecebidos)) {
+        throw new Error("O formato dos itens da sala é inválido.");
+    }
+
+    const itens = itensRecebidos
+        .filter(item =>
+            item &&
+            Number.isInteger(Number(item.id)) &&
+            Number(item.id) > 0 &&
+            typeof item.nome === "string" &&
+            item.nome.trim() !== ""
+        )
+        .map(item => ({
+            id: Number(item.id),
+            nome: item.nome.trim(),
+            imagem: item.imagem || ""
+        }));
+
+    if (itens.length < TOTAL_CARTELA) {
+        throw new Error("A sala precisa ter pelo menos 24 itens.");
+    }
+
+    const ids = itens.map(item => item.id);
+
+    if (new Set(ids).size !== ids.length) {
+        throw new Error("Existem IDs duplicados nas configurações.");
+    }
+
+    listaIdsItens = ids.sort((a, b) => a - b);
+    detalhesItens = {};
+
+    itens.forEach(item => {
+        detalhesItens[item.id] = {
+            nome: item.nome,
+            imagem: item.imagem
+        };
+    });
+
+    salvarDados(chaveItens, listaIdsItens);
+    salvarDados(chaveDetalhesItens, detalhesItens);
+
+    atualizarListaItens();
+
+    console.log("Configurações carregadas:", listaIdsItens.length);
+
+    return true;
+}
 
 // ==========================================
 // EMBARALHAR ITENS
@@ -801,8 +742,6 @@ function embaralhar(lista) {
 // ==========================================
 // GERAR CARTELA INDIVIDUAL
 // ==========================================
-
-// O anfitrião não recebe cartela.
 
 let itensCartela = ehAnfitriao
     ? []
@@ -835,11 +774,6 @@ function completarCartela(listaAtual = []) {
     ].slice(0, TOTAL_CARTELA);
 }
 
-if (!ehAnfitriao && !cartelaValida(itensCartela)) {
-    itensCartela = completarCartela(itensCartela || []);
-    salvarDados(chaveCartela, itensCartela);
-}
-
 // ==========================================
 // ITENS MARCADOS
 // ==========================================
@@ -852,10 +786,6 @@ if (!Array.isArray(itensMarcados)) {
     itensMarcados = [];
 }
 
-itensMarcados = itensMarcados.filter(id =>
-    itensCartela.includes(id)
-);
-
 // ==========================================
 // ITENS SORTEADOS
 // ==========================================
@@ -866,9 +796,147 @@ if (!Array.isArray(itensSorteados)) {
     itensSorteados = [];
 }
 
-itensSorteados = itensSorteados.filter(id =>
-    listaIdsItens.includes(id)
-);
+// ==========================================
+// AUTENTICAÇÃO
+// ==========================================
+
+async function garantirAutenticacao() {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) {
+        throw error;
+    }
+
+    if (data.session) {
+        console.log("Sessão autenticada:", data.session.user.id);
+        return data.session;
+    }
+
+    const { data: novaSessao, error: erroLogin } =
+        await supabaseClient.auth.signInAnonymously();
+
+    if (erroLogin) {
+        throw erroLogin;
+    }
+
+    if (!novaSessao.session) {
+        throw new Error("Não foi possível criar uma sessão.");
+    }
+
+    console.log(
+        "Sessão anônima criada:",
+        novaSessao.session.user.id
+    );
+
+    return novaSessao.session;
+}
+
+// ==========================================
+// CARREGAR HISTÓRICO DE SORTEIOS
+// ==========================================
+
+let ultimoSorteioServidor = null;
+
+async function carregarSorteiosServidor() {
+    if (salaId === "sem-sala") {
+        throw new Error("Sala não identificada.");
+    }
+
+    const { data, error } = await supabaseClient
+        .from("sorteios")
+        .select("numero, item_nome, criado_em")
+        .eq("sala_id", salaId)
+        .order("criado_em", { ascending: true });
+
+    if (error) {
+        console.error("Erro ao carregar sorteios:", error);
+        throw error;
+    }
+
+    const sorteios = data || [];
+
+    const idsSorteados = sorteios
+        .map(sorteio => Number(sorteio.numero))
+        .filter(id => listaIdsItens.includes(id));
+
+    itensSorteados = [...new Set(idsSorteados)];
+
+    salvarDados(chaveSorteados, itensSorteados);
+
+    ultimoSorteioServidor = sorteios.length > 0
+        ? Number(sorteios[sorteios.length - 1].numero)
+        : null;
+
+    if (
+        ultimoSorteioServidor !== null &&
+        listaIdsItens.includes(ultimoSorteioServidor)
+    ) {
+        mostrarItemSorteado(ultimoSorteioServidor);
+    } else {
+        limparItemSorteado();
+    }
+
+    atualizarEstadoSorteio();
+
+    console.log(
+        "Histórico de sorteios atualizado:",
+        itensSorteados.length
+    );
+
+    return sorteios;
+}
+
+// ==========================================
+// SINCRONIZAÇÃO DOS SORTEIOS EM TEMPO REAL
+// ==========================================
+
+let canalSorteios = null;
+
+function conectarSorteiosTempoReal() {
+    if (salaId === "sem-sala") return;
+
+    if (canalSorteios) {
+        supabaseClient.removeChannel(canalSorteios);
+    }
+
+    canalSorteios = supabaseClient
+        .channel("sorteios-bingo-" + salaId)
+        .on(
+            "postgres_changes",
+            {
+                event: "INSERT",
+                schema: "public",
+                table: "sorteios",
+                filter: "sala_id=eq." + salaId
+            },
+            async function (payload) {
+                console.log("Novo sorteio recebido:", payload.new);
+
+                try {
+                    await carregarSorteiosServidor();
+                } catch (erro) {
+                    console.error(
+                        "Erro ao atualizar sorteio recebido:",
+                        erro
+                    );
+                }
+            }
+        )
+        .subscribe(async status => {
+            console.log("Conexão dos sorteios:", status);
+
+            if (status === "SUBSCRIBED") {
+                try {
+                    await carregarSorteiosServidor();
+                } catch (erro) {
+                    console.error(
+                        "Erro ao carregar histórico inicial:",
+                        erro
+                    );
+                }
+            }
+        });
+}
 
 // ==========================================
 // MENU RADIAL
@@ -1239,15 +1307,6 @@ function removerItem(id) {
 
     itensSorteados = itensSorteados.filter(itemId => itemId !== id);
 
-    if (!ehAnfitriao) {
-        itensMarcados = itensMarcados.filter(itemId => itemId !== id);
-        itensCartela = itensCartela.filter(itemId => itemId !== id);
-        itensCartela = completarCartela(itensCartela);
-
-        salvarDados(chaveMarcados, itensMarcados);
-        salvarDados(chaveCartela, itensCartela);
-    }
-
     salvarDados(chaveItens, listaIdsItens);
     salvarDados(chaveDetalhesItens, detalhesItens);
     salvarDados(chaveSorteados, itensSorteados);
@@ -1257,10 +1316,6 @@ function removerItem(id) {
 
     renderizarTodosItens();
     renderizarResumoItens();
-
-    if (!ehAnfitriao) {
-        montarCartela();
-    }
 
     const ultimoSorteado = itensSorteados.length > 0
         ? itensSorteados[itensSorteados.length - 1]
@@ -1315,12 +1370,17 @@ function renderizarTodosItens() {
 
         const imagem = document.createElement("img");
         imagem.className = "imagem-quadrado-item";
-        imagem.src = item.imagem;
         imagem.alt = item.nome;
 
-        imagem.onerror = function () {
-            this.style.display = "none";
-        };
+        if (item.imagem) {
+            imagem.src = item.imagem;
+
+            imagem.onerror = function () {
+                this.style.display = "none";
+            };
+        } else {
+            imagem.style.display = "none";
+        }
 
         const nome = document.createElement("small");
         nome.className = "nome-quadrado-item";
@@ -1400,7 +1460,10 @@ function atualizarEstadoSorteio() {
         !itensSorteados.includes(item.id)
     );
 
-    botaoSortear.disabled = !ehAnfitriao || disponiveis.length === 0;
+    botaoSortear.disabled =
+        !ehAnfitriao ||
+        disponiveis.length === 0 ||
+        sorteioEmAndamento;
 
     if (itensSorteados.length === 0) {
         botaoSortear.textContent = "SORTEAR";
@@ -1478,18 +1541,27 @@ function montarCartela() {
         botao.setAttribute("aria-label", item.nome);
 
         const imagem = document.createElement("img");
-
-        imagem.src = item.imagem;
         imagem.alt = item.nome;
 
-        imagem.onerror = function () {
-            this.style.display = "none";
+        if (item.imagem) {
+            imagem.src = item.imagem;
+
+            imagem.onerror = function () {
+                this.style.display = "none";
+
+                const aviso = document.createElement("span");
+                aviso.textContent = formatarNumero(id);
+
+                botao.appendChild(aviso);
+            };
+        } else {
+            imagem.style.display = "none";
 
             const aviso = document.createElement("span");
             aviso.textContent = formatarNumero(id);
 
             botao.appendChild(aviso);
-        };
+        }
 
         const legenda = document.createElement("small");
         legenda.className = "nome-item-cartela";
@@ -1549,6 +1621,7 @@ function mostrarItemSorteado(id) {
     nomeItemSorteado.textContent = item.nome;
 
     itemSorteado.style.display = "none";
+    itemSorteado.removeAttribute("src");
 
     if (item.imagem) {
         itemSorteado.src = item.imagem;
@@ -1568,11 +1641,18 @@ function mostrarItemSorteado(id) {
 }
 
 // ==========================================
-// REALIZAR SORTEIO
+// REALIZAR SORTEIO NO SUPABASE
 // ==========================================
 
-function sortearItem() {
-    if (!ehAnfitriao) return;
+let sorteioEmAndamento = false;
+
+async function sortearItem() {
+    if (!ehAnfitriao || sorteioEmAndamento) return;
+
+    if (salaId === "sem-sala") {
+        mensagemSorteio.textContent = "Sala não identificada.";
+        return;
+    }
 
     const disponiveis = todosItens.filter(
         item => !itensSorteados.includes(item.id)
@@ -1582,7 +1662,7 @@ function sortearItem() {
         mensagemSorteio.textContent =
             "Todos os itens já foram sorteados!";
 
-        botaoSortear.disabled = true;
+        atualizarEstadoSorteio();
         return;
     }
 
@@ -1592,13 +1672,48 @@ function sortearItem() {
 
     const itemEscolhido = disponiveis[indiceAleatorio];
 
-    itensSorteados.push(itemEscolhido.id);
+    sorteioEmAndamento = true;
+    botaoSortear.disabled = true;
+    botaoSortear.textContent = "SORTEANDO...";
+    mensagemSorteio.textContent = "Registrando sorteio...";
 
-    salvarDados(chaveSorteados, itensSorteados);
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "registrar_sorteio",
+            {
+                p_sala_id: salaId,
+                p_numero: itemEscolhido.id,
+                p_item_nome: itemEscolhido.nome
+            }
+        );
 
-    mostrarItemSorteado(itemEscolhido.id);
+        if (error) {
+            throw error;
+        }
 
-    atualizarEstadoSorteio();
+        if (data && data.sucesso === false) {
+            throw new Error(
+                data.mensagem || "O Supabase recusou o sorteio."
+            );
+        }
+
+        console.log("Sorteio registrado:", data);
+
+        await carregarSorteiosServidor();
+
+        mensagemSorteio.textContent =
+            "Item sorteado e sincronizado com a sala!";
+
+    } catch (erro) {
+        console.error("Erro ao registrar sorteio:", erro);
+
+        mensagemSorteio.textContent =
+            erro.message || "Não foi possível registrar o sorteio.";
+
+    } finally {
+        sorteioEmAndamento = false;
+        atualizarEstadoSorteio();
+    }
 }
 
 // ==========================================
@@ -1651,26 +1766,87 @@ document.addEventListener("keydown", function (evento) {
 // INICIALIZAÇÃO
 // ==========================================
 
-if (!ehAnfitriao) {
-    montarCartela();
+async function inicializarBingo() {
+    try {
+        if (salaId === "sem-sala") {
+            throw new Error("Não foi possível identificar a sala.");
+        }
+
+        mensagemSorteio.textContent = "Conectando à sala...";
+
+        // 1. Garantir autenticação.
+        await garantirAutenticacao();
+
+        // 2. Carregar itens oficiais da sala.
+        await carregarConfiguracoesCompartilhadas();
+
+        // 3. Validar a cartela com os itens oficiais.
+        if (!ehAnfitriao) {
+            if (!cartelaValida(itensCartela)) {
+                itensCartela = completarCartela(itensCartela || []);
+                salvarDados(chaveCartela, itensCartela);
+            }
+
+            itensMarcados = itensMarcados.filter(id =>
+                itensCartela.includes(id)
+            );
+
+            salvarDados(chaveMarcados, itensMarcados);
+            montarCartela();
+        }
+
+        // 4. Carregar o histórico de sorteios.
+        await carregarSorteiosServidor();
+
+        // 5. Conectar todos os participantes aos sorteios em tempo real.
+        conectarSorteiosTempoReal();
+
+        // 6. Conectar os avatares do anfitrião.
+        if (ehAnfitriao) {
+            conectarAvataresJogadores();
+        }
+
+        // 7. Atualizar os painéis.
+        atualizarListaItens();
+        renderizarResumoItens();
+        renderizarTodosItens();
+        atualizarEstadoSorteio();
+
+        if (!ehAnfitriao) {
+            atualizarContador();
+        }
+
+        console.log("Bingo inicializado com sucesso.");
+
+        if (ehAnfitriao) {
+            mensagemSorteio.textContent = "";
+        } else {
+            mensagemSorteio.textContent =
+                "Você está participando como jogador.";
+        }
+
+    } catch (erro) {
+        console.error("Erro ao inicializar bingo:", erro);
+
+        mensagemSorteio.textContent =
+            erro.message || "Não foi possível carregar o bingo.";
+
+        botaoSortear.disabled = true;
+    }
 }
 
-renderizarResumoItens();
-
-atualizarEstadoSorteio();
-
-if (itensSorteados.length > 0) {
-    mostrarItemSorteado(
-        itensSorteados[itensSorteados.length - 1]
-    );
-}
+inicializarBingo();
 
 // ==========================================
-// ENCERRAR CONEXÃO
+// ENCERRAR CONEXÕES
 // ==========================================
 
 window.addEventListener("beforeunload", function () {
     if (canalJogadores) {
         supabaseClient.removeChannel(canalJogadores);
     }
-})};
+
+    if (canalSorteios) {
+        supabaseClient.removeChannel(canalSorteios);
+    }
+});
