@@ -676,7 +676,7 @@
         const quantidadeJogadores =
             document.querySelectorAll("#listaJogadores .jogador").length;
 
-        if (quantidadeJogadores < 2) {
+        if (quantidadeJogadores < 1) {
             alert("É necessário ter pelo menos 2 jogadores.");
             return;
         }
